@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디자인 샘플 - 애드올 스튜디오</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="page">디자인 샘플</h1>
+  <p class="muted">다른 사장님들이 실제로 주문한 디자인이에요. 마음에 드는 샘플을 고르면 <b>우리 가게 정보로 바꿔서</b> 제작해 드립니다.</p>
+  <div class="row wrapf mt16">
+    <form id="sf" class="searchbox" style="max-width:420px"><input id="sq" placeholder="컨텐츠번호, 업종, 키워드 검색"><button aria-label="검색"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form>
+    <select class="input" id="sort" style="width:auto;height:44px"><option value="new">최신순</option><option value="popular">주문 많은순</option><option value="views">조회순</option></select>
+  </div>
+  <div class="filter-layout">
+    <aside class="side"><h4>상품별</h4><div class="list" id="sideP"></div><h4>업종별</h4><div class="list" id="sideI"></div></aside>
+    <section>
+      <div class="toolbar"><div><b id="count">-</b> <span class="muted">개의 샘플</span> <span id="af" class="chips" style="display:inline-flex;margin-left:8px"></span></div></div>
+      <div class="sgrid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+      <div class="card center" id="empty" style="display:none"><h3>등록된 샘플이 없어요</h3><p class="muted">조건을 바꾸거나 디자이너에게 바로 의뢰해보세요.</p><a class="btn primary" href="request.html">디자인 의뢰하기</a></div>
+    </section>
+  </div>
+</main>
+<script>
+(async () => {
+  await renderChrome('samples');
+  const products = await loadProducts();
+  const st = { product: qs('product') || '', industry: qs('industry') || '', q: qs('q') || '', sort: qs('sort') || 'new', page: Number(qs('page')) || 1 };
+  $('#sq').value = st.q; $('#sort').value = st.sort;
+  const inds = await api('/api/public/industries');
+  const withSamples = products.filter(p => p.sample_count);
+  function side() {
+    $('#sideP').innerHTML = `<a href="#" data-p="" class="${!st.product ? 'on' : ''}">전체</a>` + withSamples.map(p => `<a href="#" data-p="${p.code}" class="${st.product === p.code ? 'on' : ''}">${esc(p.name)}<span class="muted">${p.sample_count}</span></a>`).join('');
+    $$('#sideP a').forEach(a => a.onclick = e => { e.preventDefault(); st.product = a.dataset.p; st.page = 1; load(); });
+    $('#sideI').innerHTML = `<a href="#" data-i="" class="${!st.industry ? 'on' : ''}">전체 업종</a>` + inds.map(i => `<a href="#" data-i="${esc(i.industry)}" class="${st.industry === i.industry ? 'on' : ''}">${esc(i.industry)}</a>`).join('');
+    $$('#sideI a').forEach(a => a.onclick = e => { e.preventDefault(); st.industry = a.dataset.i; st.page = 1; load(); });
+    const f = [st.q && ['q', `"${st.q}"`], st.industry && ['industry', st.industry], st.product && ['product', productBy(st.product)?.name]].filter(Boolean);
+    $('#af').innerHTML = f.map(([k, v]) => `<button class="chip on" data-k="${k}">${esc(v)} ✕</button>`).join('');
+    $$('#af .chip').forEach(b => b.onclick = () => { st[b.dataset.k] = ''; if (b.dataset.k === 'q') $('#sq').value = ''; st.page = 1; load(); });
+  }
+  async function load() {
+    side();
+    const q = new URLSearchParams({ size: 30, page: st.page, sort: st.sort });
+    for (const k of ['product', 'industry', 'q']) if (st[k]) q.set(k, st[k]);
+    try { history.replaceState(null, '', 'samples.html?' + q); } catch { }
+    const r = await api('/api/public/samples?' + q);
+    $('#count').textContent = r.total.toLocaleString();
+    $('#grid').innerHTML = r.rows.map(s => `<a class="scard" href="sample.html?code=${encodeURIComponent(s.code)}"><div class="img" style="background-image:url('${s.image}')"></div>
+      <div class="info"><b>${esc(s.code)}</b>${esc(s.title || '')}<div class="muted">${esc(s.product_name || '')}${s.industry ? ' · ' + esc(s.industry) : ''}</div></div></a>`).join('');
+    $('#empty').style.display = r.total ? 'none' : 'block';
+    pager($('#pager'), r.total, st.page, 30, p => { st.page = p; load(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  $('#sf').onsubmit = e => { e.preventDefault(); st.q = $('#sq').value.trim(); st.page = 1; load(); };
+  $('#sort').onchange = () => { st.sort = $('#sort').value; st.page = 1; load(); };
+  load();
+})();
+</script>
+</body>
+</html>

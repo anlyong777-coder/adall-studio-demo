@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디자인 샘플 - 애드올 스튜디오</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap" id="main"><p class="muted mt40">불러오는 중...</p></main>
+<script>
+(async () => {
+  const site = await renderChrome('samples');
+  await loadProducts();
+  const code = qs('code') || decodeURIComponent(location.pathname.split('/').pop());
+  try {
+    const s = await api('/api/public/samples/' + encodeURIComponent(code));
+    document.title = `${s.code} ${s.title || ''} - 디자인 샘플`;
+    const p = productBy(s.product_code);
+    const kw = (s.keywords || '').split(',').map(x => x.trim()).filter(Boolean);
+    $('#main').innerHTML = `
+      <div class="small muted mt24"><a href="samples.html">디자인 샘플</a> › ${esc(s.product_name || '')}</div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:40px;margin-top:16px" class="sample-detail">
+        <div style="background:var(--bg);border-radius:18px;padding:28px;display:grid;place-items:center"><img src="${s.image}" style="max-height:72vh;box-shadow:var(--shadow2);cursor:zoom-in" id="big"></div>
+        <div>
+          <span class="badge brand">컨텐츠번호 ${esc(s.code)}</span>
+          <h1 style="font-size:28px;margin:12px 0 6px">${esc(s.title || '디자인 샘플')}</h1>
+          <div class="muted">${esc(s.product_name || '')}${s.industry ? ' · ' + esc(s.industry) : ''}</div>
+          ${kw.length ? `<div class="chips mt16">${kw.map(k => `<a class="chip" href="samples.html?q=${encodeURIComponent(k)}">#${esc(k)}</a>`).join('')}</div>` : ''}
+          <div class="card mt24" style="background:var(--brand-l);border-color:#ffd3c2">
+            <b>이 디자인으로 주문하면?</b>
+            <ol style="margin:10px 0 0;padding-left:18px;line-height:1.9;font-size:14.5px">
+              <li>상호, 전화번호, 메뉴 등 <b>우리 가게 정보</b>만 알려주세요.</li>
+              <li>디자이너가 이 샘플 스타일 그대로 수정해서 시안을 보내드려요.</li>
+              <li>카카오톡으로 받은 시안을 확인하고 <b>승인</b>하면 바로 제작!</li></ol>
+          </div>
+          <div class="row mt24" style="flex-direction:column;align-items:stretch">
+            <a class="btn primary lg" href="order.html?type=sample&sample=${encodeURIComponent(s.code)}${s.product_code ? '&product=' + s.product_code : ''}">이 디자인으로 주문하기</a>
+            ${p?.cafe24_product_no && site.shop_url ? `<a class="btn lg" href="${site.shop_url.replace(/\/$/, '')}/product/detail.html?product_no=${p.cafe24_product_no.split(',')[0]}&adall_sample=${encodeURIComponent(s.code)}">쇼핑몰에서 결제 후 진행하기</a>` : ''}
+            ${p?.editor_enabled ? `<a class="btn ghost" href="templates.html?product=${p.code}">직접 편집할 수 있는 템플릿 보기</a>` : ''}
+          </div>
+          <p class="small muted mt16">※ 주문 시 요청사항에 컨텐츠번호 <b>${esc(s.code)}</b>가 자동으로 들어갑니다. 쇼핑몰에서 주문하실 때는 요청사항에 이 번호를 적어주세요.</p>
+        </div>
+      </div>
+      ${s.similar?.length ? `<div class="sec-title"><h2>비슷한 디자인</h2></div><div class="sgrid">${s.similar.map(x => `<a class="scard" href="sample.html?code=${encodeURIComponent(x.code)}"><div class="img" style="background-image:url('${x.image}')"></div><div class="info"><b>${esc(x.code)}</b>${esc(x.title || '')}</div></a>`).join('')}</div>` : ''}`;
+    $('#big').onclick = () => lightbox(s.image);
+    if (innerWidth < 800) $('.sample-detail').style.gridTemplateColumns = '1fr';
+  } catch (e) {
+    $('#main').innerHTML = `<div class="card center mt40"><h3>${esc(e.message)}</h3><a class="btn" href="samples.html">샘플 목록으로</a></div>`;
+  }
+})();
+</script>
+</body>
+</html>

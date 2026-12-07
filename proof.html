@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주문 진행상황 · 시안확인</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/common.js"></script>
+<style>
+  .pwrap { max-width: 860px; margin: 0 auto; }
+  .alert { border-radius: 14px; padding: 18px 20px; display: flex; gap: 14px; align-items: center; margin-top: 18px; }
+  .alert.warn { background: #fff4e6; border: 1px solid #ffd8a8; }
+  .alert.ok { background: #ebfbee; border: 1px solid #b2f2bb; }
+  .alert.info { background: #e7f5ff; border: 1px solid #a5d8ff; }
+  .alert.gray { background: var(--bg); }
+  .alert .ic { font-size: 28px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14.5px; }
+  .kv dt { color: var(--ink3); } .kv dd { margin: 0; }
+  .dec { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+  .dec.pending { background: #fff4e6; color: #e8590c; } .dec.approved { background: #ebfbee; color: #2b8a3e; }
+  .dec.revision { background: #fff0f6; color: #c2255c; } .dec.superseded { background: var(--bg); color: var(--ink3); }
+  .sticky-acts { position: sticky; bottom: 0; background: #fff; padding: 12px 0; border-top: 1px solid var(--line); display: none; gap: 10px; z-index: 10; }
+  @media (max-width: 720px) { .sticky-acts { display: flex; } .kv { grid-template-columns: 90px 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap pwrap" id="main"><p class="muted mt40">불러오는 중...</p></main>
+<script>
+(async () => {
+  const site = await renderChrome('');
+  const token = location.pathname.startsWith('/t/') ? location.pathname.split('/')[2] : qs('token');
+  let O;
+  const FLOW_REQ = [['01', '02'], ['03', '09'], ['10', '11'], ['04', '08'], ['05'], ['06'], ['07']];
+  const FLOW_REQ_N = ['주문접수', '디자이너 배정', '시안 확인', '시안 확정', '제작중', '배송중', '배송완료'];
+  const FLOW_SELF = [['01', '02'], ['04', '08', '03', '09', '10', '11'], ['05'], ['06'], ['07']];
+  const FLOW_SELF_N = ['주문접수', '디자인 확정', '제작중', '배송중', '배송완료'];
+  const DEC = { pending: '확인 대기', approved: '승인 완료', revision: '수정 요청함', superseded: '이전 시안' };
+
+  async function load() {
+    try { O = await api('/api/public/t/' + token); render(); }
+    catch (e) { $('#main').innerHTML = `<div class="card center mt40"><h3>${esc(e.message)}</h3><a class="btn" href="track.html">주문조회로 이동</a></div>`; }
+  }
+  function render() {
+    const self = O.order_type === 'self' || O.order_type === 'print_only';
+    const flow = self ? FLOW_SELF : FLOW_REQ, names = self ? FLOW_SELF_N : FLOW_REQ_N;
+    const idx = flow.findIndex(g => g.includes(O.status));
+    const pending = O.proofs.find(p => p.decision === 'pending');
+    let alert = '';
+    if (O.status === '99') alert = `<div class="alert gray"><span class="ic">⛔</span><div><b>취소된 주문입니다.</b><div class="small muted">문의: ${esc(site.phone)}</div></div></div>`;
+    else if (O.status === '98') alert = `<div class="alert gray"><span class="ic">⏸</span><div><b>주문이 잠시 보류 중이에요.</b><div class="small muted">담당자가 곧 연락드릴게요. 문의: ${esc(site.phone)}</div></div></div>`;
+    else if (pending) alert = `<div class="alert warn"><span class="ic">📩</span><div class="grow"><b>${pending.version}차 시안이 도착했어요!</b><div class="small">아래에서 시안을 확인하고 <b>승인</b> 또는 <b>수정요청</b>을 눌러주세요.</div></div><a class="btn primary sm" href="#proofs">시안 보기</a></div>`;
+    else if (O.status === '11') alert = `<div class="alert info"><span class="ic">✏️</span><div><b>수정 요청이 접수되었어요.</b><div class="small">디자이너가 수정해서 다시 보내드릴게요.</div></div></div>`;
+    else if (['01', '02', '03', '09'].includes(O.status) && !self) alert = `<div class="alert info"><span class="ic">🎨</span><div><b>${O.status === '09' || O.status === '03' ? '디자이너가 시안을 만들고 있어요.' : '주문이 접수되었어요.'}</b><div class="small">참고하실 로고나 사진이 있으면 아래 '문의 · 자료 보내기'로 올려주세요.</div></div></div>`;
+    else if (['04', '08', '05'].includes(O.status)) alert = `<div class="alert ok"><span class="ic">🖨</span><div><b>${O.status === '05' ? '인쇄 제작 중이에요.' : '디자인이 확정되었어요. 곧 제작에 들어갑니다.'}</b></div></div>`;
+    else if (O.status === '06') alert = `<div class="alert ok"><span class="ic">🚚</span><div><b>상품이 발송되었어요.</b><div class="small">${esc(O.ship_company)} ${esc(O.tracking_no)}</div></div></div>`;
+    else if (O.status === '07') alert = `<div class="alert ok"><span class="ic">✅</span><div><b>배송이 완료되었어요. 이용해주셔서 감사합니다!</b></div></div>`;
+
+    $('#main').innerHTML = `
+      <div class="row mt24" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap">
+        <div><div class="small muted">주문번호 ${esc(O.order_no)} · ${esc(O.created_at.slice(0, 16))}</div><h1 style="margin:4px 0 0;font-size:26px">${esc(O.company_name || O.buyer_name || '')} 님의 주문</h1></div>
+        <span class="badge brand" style="font-size:14px;padding:6px 12px">${esc(O.status_name)}</span>
+      </div>
+      ${alert}
+      ${idx >= 0 ? `<div class="stepper">${names.map((n, i) => `<div class="st ${i < idx ? 'done' : i === idx ? 'now done' : ''}"><span class="dot"></span>${n}</div>`).join('')}</div>` : ''}
+
+      <div class="card mt24"><dl class="kv">
+        <dt>상품</dt><dd>${esc(O.product_summary)}</dd>
+        ${O.designer_name ? `<dt>담당</dt><dd>${esc(O.designer_name)}</dd>` : ''}
+        ${O.amount ? `<dt>금액</dt><dd>${won(O.amount)} <span class="muted small">${esc(O.pay_method || '')} ${esc(O.pay_status || '')}</span></dd>` : ''}
+        <dt>배송지</dt><dd>${esc(O.receiver_name || '')} ${esc(O.address1 || '')} ${esc(O.address2 || '')}</dd>
+        ${O.tracking_no ? `<dt>송장</dt><dd>${esc(O.ship_company)} <b>${esc(O.tracking_no)}</b></dd>` : ''}
+      </dl></div>
+
+      ${O.design ? `<div class="card mt16"><b>내가 만든 디자인 (${esc(O.design.code)})</b><div class="preview-row mt16" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;background:var(--bg);padding:16px;border-radius:12px">${O.design.previews.map(u => `<img src="${u}" style="max-height:260px;box-shadow:var(--shadow2);cursor:zoom-in" class="zoom">`).join('')}</div>
+        ${O.design.edit_token ? `<a class="btn sm mt16" href="editor.html?design=${O.design.code}&token=${O.design.edit_token}">디자인 수정하기</a> <span class="small muted">제작 시작 전까지 수정할 수 있어요.</span>` : ''}</div>` : ''}
+
+      <div id="proofs">${O.proofs.length ? `<h2 class="mt40">디자인 시안</h2>` : ''}
+      ${O.proofs.map(p => `<div class="proof">
+        <div class="ph"><b>${p.version}차 시안 <span class="small muted" style="font-weight:400">${esc(p.created_at.slice(5, 16))}</span></b><span class="dec ${p.decision}">${DEC[p.decision] || p.decision}</span></div>
+        ${p.note ? `<div style="padding:14px 18px;border-bottom:1px solid var(--line);white-space:pre-wrap;font-size:14.5px"><span class="muted small">디자이너 메모</span><br>${esc(p.note)}</div>` : ''}
+        <div class="imgs">${p.files.map(f => /\.pdf$/i.test(f.url) ? `<a class="btn" href="${f.url}" target="_blank">📄 ${esc(f.name || 'PDF 시안 보기')}</a>` : `<img src="${f.url}" class="zoom" alt="">`).join('')}</div>
+        ${p.decision === 'pending' ? `<div class="acts"><button class="btn ok lg grow" data-ap="${p.id}">이 시안으로 승인</button><button class="btn bad lg grow" data-rv="${p.id}">수정 요청</button></div>` :
+          p.decision_note ? `<div style="padding:12px 18px;font-size:14px;white-space:pre-wrap"><span class="muted small">고객 의견</span><br>${esc(p.decision_note)}</div>` : ''}
+      </div>`).join('')}</div>
+
+      <h2 class="mt40">문의 · 자료 보내기</h2>
+      <div class="card">
+        <div class="chat" id="chat">${O.comments.length ? O.comments.map(c => `<div class="msg ${c.author_type === 'customer' ? 'me' : c.author_type === 'system' ? 'sys' : ''}">
+            ${c.author_type !== 'system' ? `<div class="who">${c.author_type === 'customer' ? '나' : esc(c.author_type === 'designer' ? '디자이너' : '애드올 담당자')} · ${esc(c.created_at.slice(5, 16))}</div>` : ''}${esc(c.body)}
+            ${c.files?.length ? `<div class="files">${c.files.map(f => `<a href="${f.url}" target="_blank">📎 ${esc(f.name)}</a>`).join('')}</div>` : ''}</div>`).join('') : '<p class="muted small center">궁금한 점이나 추가 요청사항을 남겨주세요.</p>'}</div>
+        <div class="mt16"><textarea class="input" id="msg" rows="3" placeholder="메시지를 입력하세요 (예: 로고 파일 보내드려요 / 전화번호 수정해주세요)"></textarea>
+          <div class="row mt8"><button class="btn sm" id="attach">📎 파일 첨부</button><span class="small muted grow" id="attInfo"></span><button class="btn primary" id="send">보내기</button></div>
+          <input type="file" id="attIn" multiple hidden></div>
+      </div>
+      ${O.files.length ? `<h3 class="mt24">올린 파일</h3><div class="files">${O.files.map(f => `<a href="${f.url}" target="_blank">${f.kind === 'print' ? '🖨' : '📎'} ${esc(f.name || '파일')}</a>`).join('')}</div>` : ''}
+      <p class="small muted center mt40">문의 ${esc(site.phone)} · ${esc(site.hours)}</p>
+      ${pending ? `<div class="sticky-acts"><button class="btn ok grow" data-ap="${pending.id}">승인</button><button class="btn bad grow" data-rv="${pending.id}">수정 요청</button></div>` : ''}`;
+
+    $$('.zoom').forEach(i => i.onclick = () => lightbox(i.src));
+    $$('[data-ap]').forEach(b => b.onclick = () => approve(+b.dataset.ap));
+    $$('[data-rv]').forEach(b => b.onclick = () => revise(+b.dataset.rv));
+    let att = [];
+    $('#attach').onclick = () => $('#attIn').click();
+    $('#attIn').onchange = async () => {
+      $('#attInfo').textContent = '업로드 중...';
+      try { att = att.concat(await uploadFiles($('#attIn').files)); $('#attInfo').textContent = att.map(f => f.name).join(', '); }
+      catch (e) { toast(e.message, true); $('#attInfo').textContent = ''; }
+      $('#attIn').value = '';
+    };
+    $('#send').onclick = async () => {
+      const body = $('#msg').value.trim();
+      if (!body && !att.length) return toast('메시지를 입력하세요.', true);
+      try { O = { ...O, ...(await api(`/api/public/t/${token}/comments`, { method: 'POST', body: { body, files: att } })) }; render(); toast('전달되었어요. 담당자가 확인 후 답변드릴게요.'); }
+      catch (e) { toast(e.message, true); }
+    };
+  }
+  function approve(pid) {
+    const m = modal('시안 승인', `<p>이 시안으로 <b>인쇄 제작</b>을 진행할까요?</p>
+      <div class="card" style="background:#fff8e6;border-color:#ffe08a;padding:14px 16px;font-size:14px">승인 후에는 바로 인쇄에 들어가므로 <b>오탈자, 전화번호, 가격</b>을 한 번 더 확인해주세요. 승인 이후 발견된 고객 확인 누락 오류는 재제작 비용이 발생할 수 있어요.</div>
+      <div class="field mt16"><label>전달할 말 (선택)</label><input class="input" id="apNote" placeholder="예: 예쁘게 잘 만들어주셔서 감사해요!"></div>`,
+      { foot: '<button class="btn" id="apNo">다시 볼게요</button><button class="btn ok" id="apYes">네, 승인합니다</button>' });
+    $('#apNo', m.el).onclick = m.close;
+    $('#apYes', m.el).onclick = async () => {
+      try { O = { ...O, ...(await api(`/api/public/t/${token}/proofs/${pid}/decide`, { method: 'POST', body: { decision: 'approved', note: $('#apNote', m.el).value } })) }; m.close(); render(); toast('승인되었어요. 곧 제작에 들어갑니다!'); scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch (e) { toast(e.message, true); }
+    };
+  }
+  function revise(pid) {
+    const m = modal('수정 요청', `<p class="small muted" style="margin-top:0">고칠 부분을 구체적으로 적어주실수록 정확하게 수정돼요.</p>
+      <textarea class="input" id="rvNote" rows="6" placeholder="예)\n1. 전화번호 031-123-4567 → 031-123-4568\n2. 상호명 글씨를 더 크게\n3. 배경색을 파란색 계열로"></textarea>
+      <div class="row mt8"><button class="btn sm" id="rvAtt">📎 참고 파일 첨부</button><span class="small muted" id="rvInfo"></span></div><input type="file" id="rvIn" multiple hidden>`,
+      { foot: '<button class="btn" id="rvNo">취소</button><button class="btn primary" id="rvYes">수정 요청 보내기</button>' });
+    let files = [];
+    $('#rvAtt', m.el).onclick = () => $('#rvIn', m.el).click();
+    $('#rvIn', m.el).onchange = async () => { $('#rvInfo', m.el).textContent = '업로드 중...'; files = files.concat(await uploadFiles($('#rvIn', m.el).files)); $('#rvInfo', m.el).textContent = files.map(f => f.name).join(', '); };
+    $('#rvNo', m.el).onclick = m.close;
+    $('#rvYes', m.el).onclick = async () => {
+      const note = $('#rvNote', m.el).value.trim();
+      if (!note) return toast('수정할 내용을 적어주세요.', true);
+      try {
+        O = { ...O, ...(await api(`/api/public/t/${token}/proofs/${pid}/decide`, { method: 'POST', body: { decision: 'revision', note } })) };
+        if (files.length) O = { ...O, ...(await api(`/api/public/t/${token}/comments`, { method: 'POST', body: { body: '수정 참고 파일', files } })) };
+        m.close(); render(); toast('수정 요청을 보냈어요. 수정된 시안이 오면 알려드릴게요.');
+      } catch (e) { toast(e.message, true); }
+    };
+  }
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>템플릿으로 직접 만들기 - 애드올 스튜디오</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/fabric.min.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="page" id="title">템플릿으로 직접 만들기</h1>
+  <p class="muted" id="sub">마음에 드는 템플릿을 고르고 문구와 사진만 바꾸세요. 인쇄용 파일은 자동으로 만들어집니다.</p>
+  <div id="productBar" class="mt16"></div>
+  <div class="filter-layout">
+    <aside class="side">
+      <h4>상품</h4><div class="list" id="sideProducts"></div>
+      <h4>업종</h4><div class="list" id="sideInd"></div>
+    </aside>
+    <section>
+      <div class="toolbar">
+        <div class="row wrapf"><b id="count">-</b><span class="muted">개의 템플릿</span><span id="activeFilters" class="chips"></span></div>
+        <div class="row">
+          <select class="input" id="sort" style="width:auto;height:38px"><option value="popular">인기순</option><option value="new">최신순</option><option value="views">조회순</option></select>
+        </div>
+      </div>
+      <div class="tgrid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+      <div class="card center mt24" id="empty" style="display:none">
+        <h3>찾는 템플릿이 없나요?</h3>
+        <p class="muted">빈 화면에서 직접 만들거나, 디자이너에게 맡겨보세요.</p>
+        <div class="row" style="justify-content:center"><a class="btn" id="blankBtn" href="editor.html">빈 화면에서 만들기</a><a class="btn primary" href="request.html">디자인 의뢰하기</a></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(async () => {
+  await renderChrome('templates');
+  const products = await loadProducts();
+  const state = { cat: qs('cat') || '', product: qs('product') || '', industry: qs('industry') || '', q: qs('q') || '', sort: qs('sort') || 'popular', page: Number(qs('page')) || 1 };
+  if (state.product && !state.cat) state.cat = productBy(state.product)?.category || '';
+  $('#sort').value = state.sort;
+  const inds = await api('/api/public/industries');
+
+  function sync() {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(state)) if (v && !(k === 'sort' && v === 'popular') && !(k === 'page' && v === 1)) p.set(k, v);
+    try { history.replaceState(null, '', 'templates.html' + (p.toString() ? '?' + p : '')); } catch { }
+  }
+  function drawSide() {
+    const list = products.filter(p => p.editor_enabled && (!state.cat || p.category === state.cat));
+    $('#sideProducts').innerHTML = `<a href="#" data-p="" class="${!state.product ? 'on' : ''}">전체 <span>${state.cat ? esc(state.cat) : ''}</span></a>` +
+      list.map(p => `<a href="#" data-p="${p.code}" class="${state.product === p.code ? 'on' : ''}">${esc(p.name)}<span class="muted">${p.template_count}</span></a>`).join('');
+    $$('#sideProducts a').forEach(a => a.onclick = e => { e.preventDefault(); state.product = a.dataset.p; state.page = 1; load(); });
+    $('#sideInd').innerHTML = `<a href="#" data-i="" class="${!state.industry ? 'on' : ''}">전체 업종</a>` +
+      inds.map(i => `<a href="#" data-i="${esc(i.industry)}" class="${state.industry === i.industry ? 'on' : ''}">${esc(i.industry)}<span class="muted">${i.c}</span></a>`).join('');
+    $$('#sideInd a').forEach(a => a.onclick = e => { e.preventDefault(); state.industry = a.dataset.i; state.page = 1; load(); });
+    // 상단 상품 칩 (모바일/빠른 선택)
+    $('#productBar').innerHTML = `<div class="chips">${[{ code: '', name: '전체' }, ...list].map(p => `<button class="chip ${state.product === p.code ? 'on' : ''}" data-p="${p.code}">${esc(p.name)}</button>`).join('')}</div>`;
+    $$('#productBar .chip').forEach(b => b.onclick = () => { state.product = b.dataset.p; state.page = 1; load(); });
+    const f = [];
+    if (state.q) f.push(['q', `"${state.q}"`]);
+    if (state.industry) f.push(['industry', state.industry]);
+    $('#activeFilters').innerHTML = f.map(([k, v]) => `<button class="chip on" data-k="${k}">${esc(v)} ✕</button>`).join('');
+    $$('#activeFilters .chip').forEach(b => b.onclick = () => { state[b.dataset.k] = ''; state.page = 1; load(); });
+    const p = productBy(state.product);
+    $('#title').textContent = p ? `${p.name} 템플릿` : state.cat ? `${state.cat} 템플릿` : '템플릿으로 직접 만들기';
+    $('#sub').textContent = p ? `${p.summary} · ${won(minPrice(p))}부터` : '마음에 드는 템플릿을 고르고 문구와 사진만 바꾸세요. 인쇄용 파일은 자동으로 만들어집니다.';
+    $('#blankBtn').href = `/editor${state.product ? '?product=' + state.product : ''}`;
+  }
+  async function load() {
+    sync(); drawSide();
+    const q = new URLSearchParams({ size: 24, page: state.page, sort: state.sort });
+    if (state.product) q.set('product', state.product);
+    if (state.industry) q.set('industry', state.industry);
+    let query = state.q;
+    if (state.cat && !state.product) query = (query ? query + ' ' : '') + '';
+    if (query) q.set('q', query);
+    let r = await api('/api/public/templates?' + q);
+    // 분류만 선택된 경우: 해당 분류 상품들의 템플릿을 모아서 보여줌
+    if (state.cat && !state.product) {
+      const codes = products.filter(p => p.category === state.cat).map(p => p.code);
+      const results = await Promise.all(codes.map(c => api(`/api/public/templates?${new URLSearchParams({ ...Object.fromEntries(q), product: c, size: 96, page: 1 })}`)));
+      const rows = results.flatMap(x => x.rows);
+      r = { total: rows.length, rows: rows.slice((state.page - 1) * 24, state.page * 24), page: state.page, size: 24 };
+    }
+    $('#count').textContent = r.total.toLocaleString();
+    const g = $('#grid'); g.innerHTML = '';
+    r.rows.forEach(t => g.appendChild(templateCard(t, productBy(t.product_code))));
+    $('#empty').style.display = r.total ? 'none' : 'block';
+    pager($('#pager'), r.total, state.page, 24, p => { state.page = p; load(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+  $('#sort').onchange = () => { state.sort = $('#sort').value; state.page = 1; load(); };
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><script>
+var p=location.pathname, base=p.replace(/\/(samples|t)\/[^/]+\/?$/, '/');
+var m=/\/samples\/([^/]+)/.exec(p), t=/\/t\/([^/]+)/.exec(p);
+if(m) location.replace(base+'sample.html?code='+m[1]); else if(t) location.replace(base+'proof.html?token='+t[1]); else location.replace(base.replace(/[^/]*$/,'')+'index.html');
+</script>

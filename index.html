@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>애드올 스튜디오 - 인쇄 홍보물 디자인부터 제작까지</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/fabric.min.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="badge brand">디자인 · 시안확인 · 인쇄 · 배송까지 한 번에</span>
+      <h1 class="mt16">사장님 가게 홍보물,<br><em>3분이면 완성</em>됩니다</h1>
+      <p>업종별 템플릿을 골라 직접 고치거나,<br>전문 디자이너에게 맡기고 카카오톡으로 시안만 확인하세요.</p>
+      <div class="cta">
+        <a class="btn primary lg" href="templates.html">템플릿으로 직접 만들기</a>
+        <a class="btn lg" href="request.html">디자이너에게 맡기기</a>
+      </div>
+      <div class="stats">
+        <div><b id="stT">-</b>무료 템플릿</div>
+        <div><b id="stS">-</b>디자인 샘플</div>
+        <div><b>69,000+</b>누적 주문</div>
+      </div>
+    </div>
+    <div class="stack" id="heroStack"></div>
+  </section>
+
+  <section class="quick" id="quick"></section>
+
+  <div class="sec-title"><h2>원하는 방법으로 시작하세요</h2></div>
+  <section class="paths">
+    <a class="path" href="templates.html"><span class="num">방법 1 · 셀프 편집</span><h3>템플릿으로 직접 만들기</h3>
+      <p>업종별 템플릿을 골라 상호, 전화번호, 메뉴만 바꾸면 끝. 인쇄용 파일이 자동으로 만들어져 바로 제작에 들어갑니다.</p><span class="go">템플릿 보러가기 →</span></a>
+    <a class="path" href="samples.html"><span class="num">방법 2 · 샘플 주문</span><h3>마음에 드는 샘플 골라 주문</h3>
+      <p>다른 사장님들이 실제로 주문한 디자인을 보고, 같은 스타일로 우리 가게 정보만 넣어 달라고 요청하세요.</p><span class="go">디자인 샘플 보기 →</span></a>
+    <a class="path" href="request.html"><span class="num">방법 3 · 디자인 의뢰</span><h3>전문 디자이너에게 맡기기</h3>
+      <p>요청사항만 남기면 담당 디자이너가 배정되고, 시안은 카카오톡 링크로 받아 버튼 하나로 승인하거나 수정요청할 수 있어요.</p><span class="go">디자인 의뢰하기 →</span></a>
+  </section>
+
+  <div class="sec-title"><h2>인기 상품</h2><a href="templates.html">전체보기 →</a></div>
+  <section class="pgrid" id="products"></section>
+
+  <div class="sec-title"><h2>업종별 추천 템플릿</h2><a href="templates.html" id="indMore">더보기 →</a></div>
+  <div class="chips" id="indChips"></div>
+  <section class="tgrid mt24" id="indTemplates"></section>
+
+  <div class="sec-title"><h2>디자인 의뢰는 이렇게 진행돼요</h2><a href="request.html">의뢰하기 →</a></div>
+  <section class="steps">
+    <div class="step"><b>STEP 1</b><h4>주문 · 요청사항 작성</h4><p>쇼핑몰에서 결제하거나 의뢰서를 남겨주세요.</p></div>
+    <div class="step"><b>STEP 2</b><h4>디자이너 매칭</h4><p>상품 전문 디자이너가 자동으로 배정됩니다.</p></div>
+    <div class="step"><b>STEP 3</b><h4>카톡으로 시안 확인</h4><p>링크를 눌러 시안을 보고 승인 또는 수정요청.</p></div>
+    <div class="step"><b>STEP 4</b><h4>시안 확정 · 제작</h4><p>승인 즉시 인쇄 제작에 들어갑니다.</p></div>
+    <div class="step"><b>STEP 5</b><h4>배송 · 송장 안내</h4><p>발송되면 송장번호를 알려드려요.</p></div>
+  </section>
+
+  <div id="sampleSec" class="hidden">
+    <div class="sec-title"><h2>최근 확정된 디자인 샘플</h2><a href="samples.html">전체보기 →</a></div>
+    <section class="sgrid" id="samples"></section>
+  </div>
+</main>
+<script>
+(async () => {
+  const site = await renderChrome('home');
+  const products = await loadProducts();
+  // 빠른 카테고리
+  const cats = site.categories || [];
+  $('#quick').innerHTML = cats.map(c => {
+    const [color, ch] = CAT_STYLE[c.category] || ['#868e96', c.category[0]];
+    return `<a href="templates.html?cat=${encodeURIComponent(c.category)}"><span class="ico" style="background:${color}">${esc(ch)}</span>${esc(c.category)}</a>`;
+  }).join('');
+  // 인기 상품
+  const pEl = $('#products');
+  const top = products.filter(p => p.editor_enabled).slice(0, 10);
+  for (const p of top) {
+    const a = document.createElement('a');
+    a.className = 'pcard';
+    a.href = `templates.html?product=${p.code}`;
+    const [color] = CAT_STYLE[p.category] || ['#868e96'];
+    a.innerHTML = `<div class="thumb" style="background:${color}14"><img class="skeleton" style="width:60%;aspect-ratio:1" alt=""></div>
+      <div class="name">${esc(p.name)}</div><div class="price">${won(minPrice(p))}<small> ~</small></div>
+      <div class="meta">템플릿 ${p.template_count}개 · ${esc(p.summary || '')}</div>`;
+    pEl.appendChild(a);
+    api(`/api/public/templates?product=${p.code}&size=1&sort=popular`).then(r => {
+      const t = r.rows[0]; if (!t) return;
+      const img = $('img', a);
+      img.removeAttribute('style');
+      if (p.sizes?.[0]?.shape === 'circle') img.style.borderRadius = '50%';
+      if (t.thumb) { img.src = t.thumb; img.classList.remove('skeleton'); } else queueThumb(t, img);
+    });
+  }
+  // 통계
+  api('/api/public/templates?size=1').then(r => $('#stT').textContent = r.total.toLocaleString() + '개');
+  api('/api/public/samples?size=12').then(r => {
+    $('#stS').textContent = r.total.toLocaleString() + '개';
+    if (r.rows.length) {
+      $('#sampleSec').classList.remove('hidden');
+      $('#samples').innerHTML = r.rows.map(s => `<a class="scard" href="sample.html?code=${encodeURIComponent(s.code)}"><div class="img" style="background-image:url('${s.image}')"></div><div class="info"><b>${esc(s.title || s.code)}</b>${esc(s.product_name || '')}</div></a>`).join('');
+    }
+  });
+  // 히어로 이미지
+  api('/api/public/templates?size=3&sort=popular&product=magnet1').then(r => {
+    const pos = [['8%', '6%', 300, -6], ['38%', '30%', 280, 5], ['14%', '52%', 250, -2]];
+    r.rows.forEach((t, i) => {
+      const d = document.createElement('div');
+      d.className = 'tcard';
+      const [l, tp, w, rot] = pos[i];
+      d.style.cssText = `left:${l};top:${tp};width:${w}px;transform:rotate(${rot}deg)`;
+      d.innerHTML = '<img alt="">';
+      $('#heroStack').appendChild(d);
+      const img = $('img', d);
+      if (t.thumb) img.src = t.thumb; else queueThumb(t, img);
+    });
+  });
+  // 업종별
+  const inds = (await api('/api/public/industries')).slice(0, 14);
+  let cur = inds[0]?.industry;
+  const drawInd = async () => {
+    $('#indChips').innerHTML = inds.map(i => `<button class="chip ${i.industry === cur ? 'on' : ''}" data-i="${esc(i.industry)}">${esc(i.industry)}</button>`).join('');
+    $$('#indChips .chip').forEach(b => b.onclick = () => { cur = b.dataset.i; drawInd(); });
+    $('#indMore').href = `templates.html?industry=${encodeURIComponent(cur)}`;
+    const r = await api(`/api/public/templates?industry=${encodeURIComponent(cur)}&size=8`);
+    const g = $('#indTemplates'); g.innerHTML = '';
+    r.rows.forEach(t => g.appendChild(templateCard(t, productBy(t.product_code))));
+  };
+  drawInd();
+})();
+</script>
+</body>
+</html>

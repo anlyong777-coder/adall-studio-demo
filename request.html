@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디자인 의뢰 - 애드올 스튜디오</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="vendor/fabric.min.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero" style="grid-template-columns:1fr">
+    <div>
+      <span class="badge brand">디자인 의뢰 · 전문 디자이너 1:1 매칭</span>
+      <h1 class="mt16">요청사항만 남기세요.<br><em>디자인은 저희가</em> 만들어 드려요</h1>
+      <p>상품에 맞는 전문 디자이너가 자동으로 배정되고, 시안은 카카오톡 링크로 받아<br>버튼 하나로 <b>승인</b>하거나 <b>수정요청</b>할 수 있어요.</p>
+      <div class="cta"><a class="btn primary lg" href="#pick">상품 고르고 의뢰하기</a><a class="btn lg" href="samples.html">샘플 보고 고르기</a></div>
+    </div>
+  </section>
+
+  <div class="sec-title"><h2>진행 과정</h2></div>
+  <section class="steps">
+    <div class="step"><b>STEP 1</b><h4>의뢰서 작성</h4><p>넣을 문구, 원하는 느낌, 참고 사진을 남겨주세요.</p></div>
+    <div class="step"><b>STEP 2</b><h4>디자이너 배정</h4><p>상품 전문 디자이너가 자동 배정돼요.</p></div>
+    <div class="step"><b>STEP 3</b><h4>시안 도착 알림</h4><p>카카오톡/문자로 시안 확인 링크가 와요.</p></div>
+    <div class="step"><b>STEP 4</b><h4>승인 또는 수정요청</h4><p>버튼 하나로 승인, 수정할 내용은 글로 남기면 끝.</p></div>
+    <div class="step"><b>STEP 5</b><h4>제작 · 배송</h4><p>승인 즉시 인쇄 들어가고 송장번호를 알려드려요.</p></div>
+  </section>
+
+  <div class="sec-title" id="pick"><h2>어떤 상품을 만들까요?</h2></div>
+  <section class="pgrid" id="plist"></section>
+
+  <div class="sec-title"><h2>자주 묻는 질문</h2></div>
+  <div class="card" id="faq" style="line-height:1.8">
+    <p><b>Q. 디자인 비용이 따로 있나요?</b><br>대부분의 상품은 인쇄 주문 시 기본 디자인이 무료예요. 상품별 디자인비는 아래 상품 카드에 표시됩니다.</p>
+    <p><b>Q. 수정은 몇 번까지 되나요?</b><br>문구·색상·배치 수정은 시안 확정 전까지 자유롭게 요청하실 수 있어요. 전체 디자인 변경은 추가 비용이 생길 수 있어요.</p>
+    <p><b>Q. 시안은 언제 받나요?</b><br>영업일 기준 보통 1일 이내에 첫 시안을 보내드려요. 진행 상황은 <a href="track.html" style="color:var(--brand)">주문조회</a>에서 언제든 확인할 수 있어요.</p>
+    <p style="margin:0"><b>Q. 이미 쇼핑몰에서 결제했어요.</b><br>결제하신 주문은 자동으로 접수돼요. 안내받은 링크(또는 주문조회)에서 참고자료만 올려주시면 됩니다.</p>
+  </div>
+</main>
+<script>
+(async () => {
+  const site = await renderChrome('request');
+  const products = await loadProducts();
+  const el = $('#plist');
+  for (const p of products.filter(x => x.request_enabled)) {
+    const [color, ch] = CAT_STYLE[p.category] || ['#868e96', p.category[0]];
+    const a = document.createElement('a');
+    a.className = 'pcard';
+    a.href = `order.html?type=request&product=${p.code}`;
+    a.innerHTML = `<div class="thumb" style="background:${color}14"><span style="font-family:'Black Han Sans';font-size:54px;color:${color}">${esc(ch)}</span></div>
+      <div class="name">${esc(p.name)}</div><div class="price">${won(minPrice(p))}<small> ~</small></div>
+      <div class="meta">디자인비 ${p.design_fee ? won(p.design_fee) : '무료'} · 제작 ${p.lead_days}일</div>`;
+    el.appendChild(a);
+  }
+  $('#faq').insertAdjacentHTML('beforeend', `<p class="small muted mt16" style="margin-bottom:0">더 궁금한 점은 고객센터 ${esc(site.phone)} (${esc(site.hours)})</p>`);
+})();
+</script>
+</body>
+</html>

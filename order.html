@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주문서 작성 - 애드올 스튜디오</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/common.js"></script>
+<style>
+  .olayout { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; margin-top: 20px; }
+  .osec { margin-bottom: 22px; }
+  .osec h3 { margin: 0 0 14px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+  .osec h3 .n { width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .uplist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .uplist div { display: flex; justify-content: space-between; background: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 13.5px; }
+  @media (max-width: 960px) { .olayout { grid-template-columns: 1fr; } .summary { position: static; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="main">
+  <h1 class="page" id="ttl">주문서 작성</h1>
+  <p class="muted" id="desc"></p>
+  <div class="olayout" id="form">
+    <div>
+      <div class="card osec" id="secTarget"></div>
+      <div class="card osec">
+        <h3><span class="n">1</span>상품 옵션</h3>
+        <div class="field" id="productField"><label>상품</label><select class="input" id="product"></select></div>
+        <div class="field"><label>사이즈</label><div class="opt-grid" id="sizes"></div></div>
+        <div class="field"><label>수량</label><div class="opt-grid" id="qtys"></div></div>
+        <div id="opts"></div>
+      </div>
+      <div class="card osec" id="secRequest">
+        <h3><span class="n">2</span><span id="reqTitle">디자인 요청사항</span></h3>
+        <div class="field"><label>상호명 (간판 이름) <span class="req">*</span></label><input class="input" id="company" placeholder="예: 바삭바삭 치킨 의정부점"></div>
+        <div class="field"><label>넣을 내용 <span class="req">*</span></label>
+          <textarea class="input" id="content" rows="6" placeholder="전화번호, 주소, 영업시간, 메뉴/가격, 이벤트 문구 등 인쇄물에 들어갈 내용을 적어주세요.&#10;예) 전화 031-123-4567 / 매일 16시~새벽2시 / 후라이드 18,000 양념 19,000 / 리뷰이벤트 콜라 증정"></textarea></div>
+        <div class="field"><label>원하는 스타일 · 색상</label><input class="input" id="style" placeholder="예: 빨간색 위주로 눈에 띄게, 깔끔하고 고급스럽게"></div>
+        <div class="field"><label>참고 자료 (로고, 가게 사진, 기존 인쇄물 등)</label>
+          <div class="dropzone" id="refDrop"><b>파일 올리기</b><br><span class="small">클릭 또는 끌어다 놓기 · 이미지, PDF, AI, ZIP (30MB 이하)</span></div>
+          <input type="file" id="refInput" multiple hidden><div class="uplist" id="refList"></div></div>
+      </div>
+      <div class="card osec">
+        <h3><span class="n">3</span>주문자 정보</h3>
+        <div class="grid2">
+          <div class="field"><label>이름 <span class="req">*</span></label><input class="input" id="bname"></div>
+          <div class="field"><label>휴대폰 번호 <span class="req">*</span></label><input class="input" id="bphone" inputmode="tel" placeholder="010-0000-0000"></div>
+        </div>
+        <div class="field"><label>이메일 (세금계산서 발행 시)</label><input class="input" id="bemail" type="email"></div>
+        <label class="row small"><input type="checkbox" id="kakao" checked> 시안 도착·발송 안내를 카카오톡(알림톡)/문자로 받겠습니다.</label>
+      </div>
+      <div class="card osec">
+        <h3><span class="n">4</span>배송지</h3>
+        <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="same" checked> 주문자와 동일</label>
+        <div class="grid2" id="rcvBox" style="display:none">
+          <div class="field"><label>받는 분</label><input class="input" id="rname"></div>
+          <div class="field"><label>연락처</label><input class="input" id="rphone"></div>
+        </div>
+        <div class="row"><input class="input" id="zip" placeholder="우편번호" style="max-width:160px"><button class="btn" id="findAddr" type="button">주소 찾기</button></div>
+        <div class="field mt8"><input class="input" id="addr1" placeholder="기본 주소"></div>
+        <div class="field"><input class="input" id="addr2" placeholder="상세 주소 (동/호수, 상가명)"></div>
+        <div class="field"><label>배송 메시지</label><input class="input" id="shipmsg" placeholder="예: 가게 앞에 놓아주세요"></div>
+      </div>
+      <div class="card osec">
+        <h3><span class="n">5</span>결제 방법</h3>
+        <div class="opt-grid" id="payOpts">
+          <button class="opt on" data-v="무통장입금">무통장입금<small id="bankTxt"></small></button>
+          <button class="opt" data-v="후불(거래처)">후불 (기존 거래처)<small>담당자 확인 후 진행</small></button>
+        </div>
+        <div class="field mt16"><label>증빙</label><select class="input" id="tax"><option value="">필요 없음</option><option>현금영수증 (개인)</option><option>현금영수증 (사업자)</option><option>세금계산서</option></select></div>
+        <div class="card" id="cafeBox" style="display:none;background:var(--bg);border:0;padding:16px"><b>카드 · 간편결제를 원하시나요?</b><p class="small muted" style="margin:6px 0 10px">쇼핑몰에서 결제하시면 이 주문서 없이도 자동 접수돼요.</p><a class="btn sm dark" id="cafeLink" href="#">쇼핑몰에서 결제하기 →</a></div>
+      </div>
+    </div>
+    <aside class="card summary">
+      <h3 style="margin:0 0 10px">주문 요약</h3>
+      <div id="sumRows"></div>
+      <div class="sum-row total"><span>결제 예정 금액</span><span id="total">0원</span></div>
+      <p class="small muted" style="margin:6px 0 16px">부가세 포함 · 배송비 무료 (도서산간 별도)</p>
+      <label class="row small" style="align-items:flex-start"><input type="checkbox" id="agree" style="margin-top:4px"><span>주문 처리를 위한 개인정보(이름, 연락처, 주소) 수집·이용에 동의합니다.</span></label>
+      <button class="btn primary lg block mt16" id="submit">주문하기</button>
+    </aside>
+  </div>
+</main>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+<script>
+(async () => {
+  const site = await renderChrome('');
+  const products = await loadProducts();
+  const type = qs('type') || (qs('design') ? 'self' : qs('sample') ? 'sample' : 'request');
+  const st = { product: productBy(qs('product')) || null, size: qs('size') || '', qty: 0, options: {}, files: [], pay: '무통장입금' };
+  $('#bankTxt').textContent = site.bank || '';
+  const TITLES = { request: ['디자인 의뢰', '요청사항을 남겨주시면 전문 디자이너가 시안을 만들어 카카오톡으로 보내드려요.'],
+    sample: ['샘플 디자인으로 주문', '선택하신 샘플 스타일에 고객님 정보를 넣어 시안을 보내드려요.'],
+    self: ['직접 만든 디자인 주문', '편집기에서 만든 디자인 그대로 인쇄합니다. 시안 확인 과정 없이 바로 제작돼요.'],
+    print_only: ['인쇄만 주문 (파일 접수)', '완성된 인쇄 파일을 올려주시면 확인 후 바로 제작합니다.'] };
+  $('#ttl').textContent = TITLES[type][0]; $('#desc').textContent = TITLES[type][1];
+
+  // 상단: 디자인/샘플 미리보기
+  const tgt = $('#secTarget');
+  if (type === 'self' && qs('design')) {
+    let prev = '';
+    if (qs('token')) { try { const d = await api(`/api/public/designs/${qs('design')}?token=${qs('token')}`); prev = d.previews?.[0] || ''; } catch { } }
+    tgt.innerHTML = `<div class="row">${prev ? `<img src="${prev}" style="width:120px;box-shadow:var(--shadow)">` : ''}<div><div class="muted small">편집 완료된 디자인</div><div style="font-size:22px;font-weight:900;color:var(--brand)">${esc(qs('design'))}</div>
+      <a class="small" style="color:var(--ink3)" href="editor.html?design=${esc(qs('design'))}${qs('token') ? '&token=' + esc(qs('token')) : ''}">← 디자인 다시 수정하기</a></div></div>`;
+    $('#secRequest').style.display = 'none';
+  } else if (type === 'sample' && qs('sample')) {
+    try {
+      const s = await api('/api/public/samples/' + encodeURIComponent(qs('sample')));
+      tgt.innerHTML = `<div class="row"><img src="${s.image}" style="width:110px;box-shadow:var(--shadow)"><div><div class="muted small">선택한 샘플</div><b style="font-size:18px">컨텐츠번호 ${esc(s.code)}</b><div class="muted">${esc(s.title || '')} · ${esc(s.product_name || '')}</div></div></div>`;
+      if (!st.product && s.product_code) st.product = productBy(s.product_code);
+    } catch { tgt.style.display = 'none'; }
+  } else if (type === 'print_only') {
+    tgt.innerHTML = `<b>인쇄 파일 업로드</b><p class="small muted">재단여유(사방 2mm)를 포함한 PDF 또는 AI 파일을 권장해요.</p>`;
+    $('#reqTitle').textContent = '인쇄 파일 및 요청사항';
+    $('#content').placeholder = '파일 관련 요청사항이 있으면 적어주세요.';
+  } else tgt.style.display = 'none';
+
+  // 상품 선택
+  const sel = $('#product');
+  const avail = products.filter(p => type === 'self' ? p.editor_enabled : p.request_enabled);
+  sel.innerHTML = '<option value="">상품을 선택하세요</option>' + avail.map(p => `<option value="${p.code}">[${esc(p.category)}] ${esc(p.name)}</option>`).join('');
+  if (st.product) sel.value = st.product.code;
+  if (type === 'self' && st.product) $('#productField').style.display = 'none';
+  sel.onchange = () => { st.product = productBy(sel.value); st.size = ''; st.qty = 0; st.options = {}; drawOptions(); };
+
+  function drawOptions() {
+    const p = st.product;
+    if (!p) { $('#sizes').innerHTML = '<span class="muted small">상품을 먼저 선택하세요.</span>'; $('#qtys').innerHTML = ''; $('#opts').innerHTML = ''; summary(); return; }
+    let sizes = [...new Set(p.price_table.map(r => r.size))];
+    if (!sizes.includes(st.size)) st.size = sizes[0];
+    if (type === 'self') sizes = [st.size];
+    $('#sizes').innerHTML = sizes.map(s => `<button class="opt ${s === st.size ? 'on' : ''}" data-s="${esc(s)}">${esc(s || '기본')}</button>`).join('');
+    $$('#sizes .opt').forEach(b => b.onclick = () => { if (type === 'self') return toast('디자인 사이즈는 편집기에서 바꿀 수 있어요.'); st.size = b.dataset.s; st.qty = 0; drawOptions(); });
+    const rows = p.price_table.filter(r => r.size === st.size);
+    if (!rows.some(r => Number(r.qty) === Number(st.qty))) st.qty = rows[0]?.qty;
+    $('#qtys').innerHTML = rows.map(r => `<button class="opt ${Number(r.qty) === Number(st.qty) ? 'on' : ''}" data-q="${r.qty}">${Number(r.qty).toLocaleString()}${r.qty >= 100 ? '장' : '개'}<small>${won(r.price)}</small></button>`).join('');
+    $$('#qtys .opt').forEach(b => b.onclick = () => { st.qty = Number(b.dataset.q); drawOptions(); });
+    $('#opts').innerHTML = p.options.map((o, i) => {
+      if (!st.options[o.name]) st.options[o.name] = o.choices[0]?.label;
+      return `<div class="field"><label>${esc(o.name)}</label><div class="opt-grid">${o.choices.map(c => `<button class="opt ${st.options[o.name] === c.label ? 'on' : ''}" data-o="${esc(o.name)}" data-c="${esc(c.label)}">${esc(c.label)}<small>${c.add ? '+' + won(c.add) : '추가금 없음'}</small></button>`).join('')}</div></div>`;
+    }).join('');
+    $$('#opts .opt').forEach(b => b.onclick = () => { st.options[b.dataset.o] = b.dataset.c; drawOptions(); });
+    const no = (p.cafe24_product_no || '').split(',')[0].trim();
+    if (no && site.shop_url) {
+      $('#cafeBox').style.display = 'block';
+      const extra = qs('design') ? `&adall_design=${qs('design')}` : qs('sample') ? `&adall_sample=${encodeURIComponent(qs('sample'))}` : '';
+      $('#cafeLink').href = `${site.shop_url.replace(/\/$/, '')}/product/detail.html?product_no=${no}${extra}`;
+    } else $('#cafeBox').style.display = 'none';
+    summary();
+  }
+  function calc() {
+    const p = st.product; if (!p) return { print: 0, add: 0, fee: 0, total: 0 };
+    const row = p.price_table.find(r => r.size === st.size && Number(r.qty) === Number(st.qty));
+    const add = p.options.reduce((s, o) => s + Number(o.choices.find(c => c.label === st.options[o.name])?.add || 0), 0);
+    const fee = ['request', 'sample'].includes(type) ? Number(p.design_fee || 0) : 0;
+    const print = Number(row?.price || 0);
+    return { print, add, fee, total: print + add + fee };
+  }
+  function summary() {
+    const p = st.product, c = calc();
+    $('#sumRows').innerHTML = p ? `
+      <div class="sum-row"><span class="muted">상품</span><span>${esc(p.name)}</span></div>
+      <div class="sum-row"><span class="muted">사이즈</span><span>${esc(st.size || '-')}</span></div>
+      <div class="sum-row"><span class="muted">수량</span><span>${st.qty ? Number(st.qty).toLocaleString() : '-'}</span></div>
+      ${Object.entries(st.options).map(([k, v]) => `<div class="sum-row"><span class="muted">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
+      <div class="sum-row"><span class="muted">인쇄비</span><span>${won(c.print + c.add)}</span></div>
+      ${['request', 'sample'].includes(type) ? `<div class="sum-row"><span class="muted">디자인비</span><span>${c.fee ? won(c.fee) : '무료'}</span></div>` : ''}` : '<p class="muted small">상품을 선택하세요.</p>';
+    $('#total').textContent = won(c.total);
+  }
+  drawOptions();
+
+  // 파일 업로드
+  bindDropzone($('#refDrop'), $('#refInput'), async files => {
+    const z = $('#refDrop'); const old = z.innerHTML;
+    try {
+      const up = await uploadFiles(files, (i, n, name) => z.innerHTML = `업로드 중... (${i + 1}/${n}) ${esc(name)}`);
+      st.files.push(...up); drawFiles();
+    } catch (e) { toast(e.message, true); } finally { z.innerHTML = old; }
+  });
+  function drawFiles() {
+    $('#refList').innerHTML = st.files.map((f, i) => `<div><span>${esc(f.name)} <span class="muted">(${Math.round(f.size / 1024).toLocaleString()}KB)</span></span><a href="#" data-i="${i}" style="color:var(--bad)">삭제</a></div>`).join('');
+    $$('#refList a').forEach(a => a.onclick = e => { e.preventDefault(); st.files.splice(+a.dataset.i, 1); drawFiles(); });
+  }
+  $('#same').onchange = () => $('#rcvBox').style.display = $('#same').checked ? 'none' : 'grid';
+  $$('#payOpts .opt').forEach(b => b.onclick = () => { st.pay = b.dataset.v; $$('#payOpts .opt').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#findAddr').onclick = () => {
+    if (!window.daum?.Postcode) return toast('주소 검색을 불러오지 못했어요. 직접 입력해주세요.', true);
+    new daum.Postcode({ oncomplete: d => { $('#zip').value = d.zonecode; $('#addr1').value = d.roadAddress || d.jibunAddress; $('#addr2').focus(); } }).open();
+  };
+  $('#bphone').oninput = e => { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
+
+  $('#submit').onclick = async () => {
+    const p = st.product;
+    if (!p) return toast('상품을 선택하세요.', true);
+    if (type !== 'self') {
+      if (!$('#company').value.trim()) return toast('상호명을 입력하세요.', true);
+      if (type !== 'print_only' && !$('#content').value.trim()) return toast('인쇄물에 넣을 내용을 적어주세요.', true);
+      if (type === 'print_only' && !st.files.length) return toast('인쇄 파일을 올려주세요.', true);
+    }
+    if (!$('#bname').value.trim() || $('#bphone').value.replace(/\D/g, '').length < 10) return toast('이름과 휴대폰 번호를 확인하세요.', true);
+    if (!$('#addr1').value.trim()) return toast('배송지 주소를 입력하세요.', true);
+    if (!$('#agree').checked) return toast('개인정보 수집·이용에 동의해주세요.', true);
+    const req = type === 'self' ? '' : [`[상호] ${$('#company').value.trim()}`, `[내용]\n${$('#content').value.trim()}`, $('#style').value.trim() && `[스타일] ${$('#style').value.trim()}`, qs('sample') && `[샘플번호] ${qs('sample')}`].filter(Boolean).join('\n');
+    const btn = $('#submit'); btn.disabled = true; btn.textContent = '주문 접수 중...';
+    try {
+      const r = await api('/api/public/orders', { method: 'POST', body: {
+        order_type: type, product_code: p.code, size_label: st.size, qty: st.qty, options: st.options,
+        company_name: $('#company').value.trim(), buyer_name: $('#bname').value.trim(), buyer_phone: $('#bphone').value, buyer_email: $('#bemail').value.trim(),
+        receiver_name: $('#same').checked ? $('#bname').value.trim() : $('#rname').value.trim(), receiver_phone: $('#same').checked ? $('#bphone').value : $('#rphone').value,
+        zipcode: $('#zip').value.trim(), address1: $('#addr1').value.trim(), address2: $('#addr2').value.trim(), ship_message: $('#shipmsg').value.trim(),
+        request_text: req, reference_files: st.files, design_code: qs('design') || '', sample_code: qs('sample') || '',
+        pay_method: st.pay, tax_invoice: $('#tax').value, agree: true, kakao_ok: $('#kakao').checked
+      } });
+      LS.del('adall_draft');
+      $('#main').innerHTML = `<div class="card center mt40" style="max-width:640px;margin-left:auto;margin-right:auto;padding:40px">
+        <div style="font-size:48px">🎉</div><h1 style="margin:8px 0">주문이 접수되었습니다</h1>
+        <p class="muted">주문번호 <b style="color:var(--ink)">${esc(r.order_no)}</b></p>
+        ${st.pay === '무통장입금' ? `<div class="card mt16" style="background:var(--bg);border:0;text-align:left"><b>입금 안내</b><div class="mt8">${esc(site.bank)}</div><div>입금하실 금액: <b style="color:var(--brand)">${won(r.amount)}</b></div><div class="small muted mt8">입금자명을 주문자 이름(${esc($('#bname')?.value || '')})과 같게 해주세요.</div></div>` : ''}
+        <p class="mt16">${type === 'self' ? '입금 확인 후 바로 제작에 들어갑니다.' : '담당 디자이너가 배정되면 시안을 카카오톡으로 보내드려요.'}<br>아래 버튼에서 진행 상황을 언제든 확인할 수 있어요.</p>
+        <a class="btn primary lg mt16" href="proof.html?token=${r.token}">진행상황 · 시안 확인 페이지</a>
+        <p class="small muted mt16">이 페이지 주소를 즐겨찾기 해두시면 편해요.</p></div>`;
+      scrollTo({ top: 0 });
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = '주문하기'; }
+  };
+})();
+</script>
+</body>
+</html>
