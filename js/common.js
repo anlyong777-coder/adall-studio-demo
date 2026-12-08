@@ -364,3 +364,45 @@ function lightbox(src) {
   const m = modal('크게 보기', `<img src="${src}" style="margin:auto;max-height:80vh">`, { size: 'lg' });
   return m;
 }
+
+// ===== 업종 묶음 (비즈하우스형): 업종을 8묶음으로 합쳐서 짧게. 카페24 키트(adall-skin.js)와 같은 기준 =====
+const IND_GROUPS = [
+  ['한식·고기', [['한식·백반', ['한식', '백반', '찌개']], ['고기·곱창', ['고기', '곱창']], ['족발·닭발', ['족발', '닭발']], ['탕·찜요리', ['탕요리', '찜요리']], ['도시락·죽', ['도시락', '죽']]]],
+  ['배달·분식', [['치킨', ['치킨']], ['피자·햄버거', ['피자', '햄버거']], ['중식·탕수육', ['중식', '탕수육']], ['분식·돈까스', ['분식', '돈까스']], ['국수·냉면', ['국수', '냉면']]]],
+  ['카페·주점·외식', [['카페·디저트', ['커피', '카페', '디저트', '베이커리']], ['회·초밥', ['회전문', '초밥', '횟집']], ['호프·주점', ['맥주', '호프', '주점']], ['기타 음식점', ['기타요리', '음식점기타']]]],
+  ['학원·교육', [['입시·보습', ['수학', '영어', '단과', '입시']], ['공부방·과외', ['과외', '공부방', '독서', '논술']], ['유아·어린이', ['유아', '어린이']], ['예체능·스포츠', ['음악', '예능', '태권도', '스포츠', '미술', '체육']]]],
+  ['뷰티·건강·병원', [['헤어·네일·피부', ['헤어', '네일', '피부', '미용']], ['헬스·요가', ['헬스', '요가', '필라테스']], ['애견·동물병원', ['애견', '동물', '애완']], ['병원·의료', ['의료', '병원', '한의원', '복지']]]],
+  ['부동산·생활', [['부동산·분양', ['부동산', '분양']], ['인테리어·설비', ['인테리어', '누수', '설비', '수리', '청소', '시공']], ['이사·렌탈', ['렌탈', '이사', '배달', '심부름', '운송']], ['세탁소', ['세탁']], ['자동차', ['자동차']]]],
+  ['쇼핑·IT·금융', [['휴대폰·인터넷', ['핸드폰', '휴대폰', '인터넷', '통신']], ['컴퓨터·PC방', ['컴퓨터', 'pc방', '게임']], ['마트·식품', ['마트', '반찬', '식품', '유통']], ['의류·꽃집', ['의류', '패션', '꽃집']], ['매입·대출', ['거래', '매입', '판매', '대출', '파산']]]],
+  ['종교·광고·기타', [['종교', ['종교']], ['광고·홍보', ['광고']], ['회사·기타', ['회사', '문화', '기타']]]]
+];
+function indKey(s) { return String(s || '').toLowerCase().replace(/[\s&/·,.()]/g, ''); }
+// [{industry, c}] → [{g, chips:[{n, v:'피자,햄버거', c, members}]}]
+function groupIndustries(inds) {
+  const out = IND_GROUPS.map(([g, cs]) => ({ g, chips: cs.map(([n]) => ({ n, members: [], c: 0 })) }));
+  for (const i of inds || []) {
+    const k = indKey(i.industry); let hit = null;
+    for (let gi = 0; gi < IND_GROUPS.length && !hit; gi++) for (let ci = 0; ci < IND_GROUPS[gi][1].length && !hit; ci++) if (IND_GROUPS[gi][1][ci][1].some(w => k.includes(w))) hit = out[gi].chips[ci];
+    if (!hit) { hit = { n: i.industry, members: [], c: 0 }; out[out.length - 1].chips.push(hit); }
+    hit.members.push(i.industry); hit.c += Number(i.c) || 0;
+  }
+  for (const g of out) { g.chips = g.chips.filter(c => c.members.length); for (const c of g.chips) c.v = c.members.join(','); }
+  return out.filter(g => g.chips.length);
+}
+function indLabel(v, inds) { if (!v) return ''; for (const g of groupIndustries(inds)) for (const c of g.chips) if (c.v === v) return c.n; return v.split(',').join('·'); }
+// 묶음형 업종 패널. mode 'side' = 사이드바 목록, 'bar' = 모바일 탭형
+function indPanel(box, inds, cur, onPick, mode = 'side') {
+  const groups = groupIndustries(inds);
+  const chip = c => `<button type="button" class="ip-chip ${cur === c.v ? 'on' : ''}" data-v="${esc(c.v)}" title="${esc(c.members.join(' · '))}">${esc(c.n)}</button>`;
+  if (mode === 'bar') {
+    let sel = Math.max(0, groups.findIndex(g => g.chips.some(c => c.v === cur)));
+    const draw = () => {
+      box.innerHTML = `<div class="ip-tabs"><button type="button" class="ip-chip ${!cur ? 'on' : ''}" data-v="">전체 업종</button>${groups.map((g, i) => `<button type="button" class="ip-tab ${i === sel ? 'on' : ''}" data-g="${i}">${esc(g.g)}</button>`).join('')}</div><div class="ip-c">${groups[sel].chips.map(chip).join('')}</div>`;
+      $$('.ip-tab', box).forEach(b => b.onclick = () => { sel = Number(b.dataset.g); draw(); });
+      $$('.ip-chip', box).forEach(b => b.onclick = () => onPick(b.dataset.v));
+    };
+    return draw();
+  }
+  box.innerHTML = `<button type="button" class="ip-chip ip-allc ${!cur ? 'on' : ''}" data-v="">전체 업종</button>` + groups.map(g => `<div class="ip-g"><h5>${esc(g.g)}</h5><div class="ip-c">${g.chips.map(chip).join('')}</div></div>`).join('');
+  $$('.ip-chip', box).forEach(b => b.onclick = () => onPick(b.dataset.v));
+}
