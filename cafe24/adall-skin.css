@@ -205,3 +205,11 @@ html.aw-on #header, html.aw-on .dropmenu, html.aw-on #quick, html.aw-on #all { d
   .aw-paths { grid-template-columns: 1fr; }
   .aw-cta .tx { padding: 28px 24px; } .aw-cta h3 { font-size: 22px; }
 }
+
+@media (max-width: 760px) {
+  .aw-allp-head { margin-top: 18px; gap: 10px; } .aw-allp-head h1 { font-size: 24px; line-height: 1.3; } .aw-allp-head p { font-size: 13.5px; }
+  .aw-allp-stat { padding: 7px 12px; font-size: 13px; }
+  .aw-allp-tabs { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 10px 0; }
+  .aw-allp-tabs > * { flex-shrink: 0; }
+  .aw-allp-gh { flex-wrap: wrap; gap: 4px 8px; } .aw-allp-gh h2 { font-size: 19px; } .aw-allp-gh a { margin-left: 0; flex-basis: 100%; font-size: 13px; }
+}
