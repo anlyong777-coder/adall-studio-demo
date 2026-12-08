@@ -10,6 +10,7 @@
 </head>
 <body>
 <main class="wrap">
+  <div id="prodHero"></div>
   <h1 class="page" id="title">템플릿으로 직접 만들기</h1>
   <p class="muted" id="sub">마음에 드는 템플릿을 고르고 문구와 사진만 바꾸세요. 인쇄용 파일은 자동으로 만들어집니다.</p>
   <div id="productBar" class="mt16"></div>
@@ -66,6 +67,12 @@
     $('#activeFilters').innerHTML = f.map(([k, v]) => `<button class="chip on" data-k="${k}">${esc(v)} ✕</button>`).join('');
     $$('#activeFilters .chip').forEach(b => b.onclick = () => { state[b.dataset.k] = ''; state.page = 1; load(); });
     const p = productBy(state.product);
+    // 상품을 고르면 비즈하우스처럼 상품 사진과 가격·주문 버튼을 위에 크게
+    $('#prodHero').innerHTML = p && productPhoto(p) ? `<div class="prod-hero"><img src="${productPhoto(p)}" alt="">
+      <div><span class="badge brand">${esc(p.category)}</span><h1 style="font-size:28px;margin:10px 0 6px">${esc(p.name)}</h1><p class="muted" style="margin:0 0 10px">${esc(p.summary || '')}</p>
+      <div style="font-size:22px;font-weight:800;color:var(--brand)">${won(minPrice(p))} <span class="muted small" style="font-weight:400">부터 · 제작 ${p.lead_days}일 · ${p.sides > 1 ? '양면' : '단면'}</span></div>
+      <div class="row wrapf mt16"><a class="btn primary" href="#grid">아래 템플릿으로 만들기</a><a class="btn" href="editor.html?product=${p.code}">빈 화면에서 시작</a><a class="btn" href="order.html?type=request&product=${p.code}">디자이너에게 맡기기</a></div></div></div>` : '';
+    $('#title').style.display = p && productPhoto(p) ? 'none' : ''; $('#sub').style.display = p && productPhoto(p) ? 'none' : '';
     $('#title').textContent = p ? `${p.name} 템플릿` : state.cat ? `${state.cat} 템플릿` : '템플릿으로 직접 만들기';
     $('#sub').textContent = p ? `${p.summary} · ${won(minPrice(p))}부터` : '마음에 드는 템플릿을 고르고 문구와 사진만 바꾸세요. 인쇄용 파일은 자동으로 만들어집니다.';
     $('#blankBtn').href = `/editor${state.product ? '?product=' + state.product : ''}`;

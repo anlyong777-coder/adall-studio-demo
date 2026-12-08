@@ -43,7 +43,7 @@
           <p class="small muted mt16">※ 주문 시 요청사항에 컨텐츠번호 <b>${esc(s.code)}</b>가 자동으로 들어갑니다. 쇼핑몰에서 주문하실 때는 요청사항에 이 번호를 적어주세요.</p>
         </div>
       </div>
-      ${s.similar?.length ? `<div class="sec-title"><h2>비슷한 디자인</h2></div><div class="sgrid">${s.similar.map(x => `<a class="scard" href="sample.html?code=${encodeURIComponent(x.code)}"><div class="img" style="background-image:url('${x.image}')"></div><div class="info"><b>${esc(x.code)}</b>${esc(x.title || '')}</div></a>`).join('')}</div>` : ''}`;
+      ${s.similar?.length ? `<div class="sec-title"><h2>비슷한 디자인</h2></div><div class="sgrid">${s.similar.map(x => `<a class="scard" href="sample.html?code=${encodeURIComponent(x.code)}"><div class="img" style="background-image:url('${x.thumb || x.image}')"></div><div class="info"><b>${esc(x.code)}</b>${esc(x.title || '')}</div></a>`).join('')}</div>` : ''}`;
     $('#big').onclick = () => lightbox(s.image);
     if (innerWidth < 800) $('.sample-detail').style.gridTemplateColumns = '1fr';
   } catch (e) {

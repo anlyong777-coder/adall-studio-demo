@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="wrap">
-  <section class="hero" style="grid-template-columns:1fr">
+  <section class="hero" style="grid-template-columns:1fr;background:linear-gradient(90deg,#ffe9dd 0%,rgba(255,233,221,.85) 45%,rgba(255,233,221,0) 75%),url('img/ai/hero-3.jpg') right center/cover">
     <div>
       <span class="badge brand">디자인 의뢰 · 전문 디자이너 1:1 매칭</span>
       <h1 class="mt16">요청사항만 남기세요.<br><em>디자인은 저희가</em> 만들어 드려요</h1>
@@ -29,7 +29,7 @@
   </section>
 
   <div class="sec-title" id="pick"><h2>어떤 상품을 만들까요?</h2></div>
-  <section class="pgrid" id="plist"></section>
+  <section class="pcards" id="plist"></section>
 
   <div class="sec-title"><h2>자주 묻는 질문</h2></div>
   <div class="card" id="faq" style="line-height:1.8">
@@ -47,11 +47,11 @@
   for (const p of products.filter(x => x.request_enabled)) {
     const [color, ch] = CAT_STYLE[p.category] || ['#868e96', p.category[0]];
     const a = document.createElement('a');
-    a.className = 'pcard';
+    a.className = 'pcard2';
     a.href = `order.html?type=request&product=${p.code}`;
-    a.innerHTML = `<div class="thumb" style="background:${color}14"><span style="font-family:'Black Han Sans';font-size:54px;color:${color}">${esc(ch)}</span></div>
-      <div class="name">${esc(p.name)}</div><div class="price">${won(minPrice(p))}<small> ~</small></div>
-      <div class="meta">디자인비 ${p.design_fee ? won(p.design_fee) : '무료'} · 제작 ${p.lead_days}일</div>`;
+    a.innerHTML = `<div class="ph">${productPhoto(p) ? `<img src="${productPhoto(p)}" alt="" loading="lazy">` : `<div style="height:100%;display:grid;place-items:center;background:${color}14;font-size:54px;font-weight:900;color:${color}">${esc(ch)}</div>`}</div>
+      <div class="nm">${esc(p.name)}</div><div class="pr">${won(minPrice(p))}<span class="mt" style="font-weight:400"> 부터</span></div>
+      <div class="mt">디자인비 ${p.design_fee ? won(p.design_fee) : '무료'} · 제작 ${p.lead_days}일</div>`;
     el.appendChild(a);
   }
   $('#faq').insertAdjacentHTML('beforeend', `<p class="small muted mt16" style="margin-bottom:0">더 궁금한 점은 고객센터 ${esc(site.phone)} (${esc(site.hours)})</p>`);

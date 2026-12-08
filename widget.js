@@ -100,7 +100,7 @@
     if (box.getAttribute('data-q')) q.set('q', box.getAttribute('data-q'));
     getJSON('/api/public/samples?' + q).then(function (r) {
       box.innerHTML = '<div class="adall-grid">' + r.rows.map(function (s) {
-        return '<a class="adall-card" href="' + STUDIO + 'sample.html?code=' + encodeURIComponent(s.code) + '"><div class="im full"><img loading="lazy" src="' + STUDIO + s.image + '" alt=""></div><div class="t">' + esc(s.code) + ' ' + esc(s.title || '') + '</div></a>';
+        return '<a class="adall-card" href="' + STUDIO + 'sample.html?code=' + encodeURIComponent(s.code) + '"><div class="im full"><img loading="lazy" src="' + STUDIO + (s.thumb || s.image) + '" alt=""></div><div class="t">' + esc(s.code) + ' ' + esc(s.title || '') + '</div></a>';
       }).join('') + '</div>';
     });
   }
