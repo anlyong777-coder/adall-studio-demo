@@ -1,0 +1,207 @@
+/* 애드올 카페24 새 디자인 키트 (헤더 · 전체 상품 메뉴 · 퀵메뉴 · 전체 상품 페이지 · 메인 섹션)
+   모든 클래스는 aw- 로 시작해서 기존 스킨과 충돌하지 않습니다. */
+html.aw-on body { min-width: 0; }
+html.aw-on #header, html.aw-on .dropmenu, html.aw-on #quick, html.aw-on #all { display: none !important; }
+.aw-root, .aw-root *, .aw-page, .aw-page *, .aw-quick, .aw-quick * { box-sizing: border-box; }
+.aw-root, .aw-page, .aw-quick { font-family: 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif; color: #1f2329; letter-spacing: -0.2px; -webkit-font-smoothing: antialiased; }
+.aw-root a, .aw-page a, .aw-quick a { text-decoration: none; color: inherit; }
+.aw-root ul, .aw-page ul { list-style: none; margin: 0; padding: 0; }
+.aw-root h1, .aw-root h2, .aw-root h3, .aw-page h1, .aw-page h2, .aw-page h3, .aw-page h4 { word-break: keep-all; }
+.aw-wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+:root { --aw-brand: #ff5a1f; --aw-brand-d: #e14a12; --aw-brand-l: #fff1eb; --aw-ink: #1f2329; --aw-ink2: #4e5968; --aw-ink3: #8b95a1; --aw-line: #e5e8eb; --aw-bg: #f7f8fa; }
+
+/* 기존 스킨의 전역 스타일(nav 너비, li float 등)이 새 디자인에 섞이지 않게 초기화 */
+.aw-root nav, .aw-root header, .aw-root form, .aw-root div, .aw-page section, .aw-page div { float: none; min-width: 0; }
+.aw-root nav, .aw-root header, .aw-page nav { display: block !important; width: auto !important; height: auto; margin: 0; padding: 0; background-image: none; justify-content: normal; }
+.aw-root img, .aw-page img, .aw-quick img { max-width: none; border: 0; vertical-align: middle; }
+.aw-root button, .aw-page button, .aw-quick button { line-height: normal; }
+.aw-root input { box-shadow: none; margin: 0; }
+.aw-member ul { width: auto !important; height: auto !important; float: none !important; position: static !important; margin: 0 !important; padding: 0 !important; }
+.aw-member li { width: auto !important; height: auto !important; float: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; line-height: 34px !important; }
+.aw-member li a, .aw-member a { padding: 0 !important; margin: 0 !important; font-size: 12.5px !important; line-height: 34px !important; border: 0 !important; background: none !important; }
+/* ---------- 상단 띠 ---------- */
+.aw-top { background: var(--aw-ink); color: #cfd4da; font-size: 12.5px; }
+.aw-top .aw-wrap { display: flex; justify-content: space-between; align-items: center; height: 34px; gap: 16px; }
+.aw-top a { color: #cfd4da !important; }
+.aw-top a:hover { color: #fff !important; }
+.aw-family, .aw-member { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+.aw-family a.on { color: #fff !important; font-weight: 700; }
+.aw-member ul, .aw-member li { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; border: 0 !important; background: none !important; }
+.aw-member li a { padding: 0 !important; font-size: 12.5px !important; }
+
+/* ---------- 헤더 ---------- */
+.aw-hd { position: sticky; top: 0; z-index: 1000; background: #fff; border-bottom: 1px solid var(--aw-line); }
+.aw-main { display: flex; align-items: center; gap: 28px; height: 78px; }
+.aw-logo { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.aw-logo img { display: block; width: auto; }
+.aw-logo .m { height: 42px; } .aw-logo .w { height: 44px; }
+.aw-sbox { flex: 1; max-width: 520px; }
+.aw-search { position: relative; margin: 0; }
+.aw-search input { width: 100%; height: 46px; border: 2px solid var(--aw-brand); border-radius: 23px; padding: 0 54px 0 20px; outline: none; font-size: 15px; font-family: inherit; background: #fff; color: var(--aw-ink); }
+.aw-search button { position: absolute; right: 6px; top: 6px; height: 34px; width: 40px; border: 0; background: var(--aw-brand); color: #fff; border-radius: 17px; cursor: pointer; display: grid; place-items: center; }
+.aw-hot { display: flex; gap: 10px; font-size: 12.5px; color: var(--aw-ink3); margin-top: 6px; padding-left: 14px; }
+.aw-hot b { color: var(--aw-brand); font-weight: 700; }
+.aw-hot a:hover { color: var(--aw-brand); }
+.aw-acts { display: flex; gap: 20px; margin-left: auto; font-size: 13.5px; color: var(--aw-ink2); }
+.aw-acts a { display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+.aw-acts a:hover { color: var(--aw-brand); }
+.aw-acts svg { width: 24px; height: 24px; }
+.aw-acts .cnt { position: absolute; top: -6px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--aw-brand); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.aw-acts .cnt:empty { display: none; }
+.aw-tel { text-align: right; line-height: 1.25; white-space: nowrap; }
+.aw-tel small { display: block; font-size: 11.5px; color: var(--aw-ink3); }
+.aw-tel b { font-size: 21px; font-weight: 900; color: var(--aw-ink); letter-spacing: -0.5px; }
+
+/* ---------- 메뉴 줄 ---------- */
+.aw-gnb { border-top: 1px solid var(--aw-line); position: relative; }
+.aw-gnb > .aw-wrap { display: flex; gap: 10px; height: 52px; align-items: center; }
+.aw-links { flex: 1; min-width: 0; display: flex; gap: 2px; align-items: center; overflow: hidden; }
+.aw-links a { padding: 8px 12px; border-radius: 8px; font-weight: 500; font-size: 15px; white-space: nowrap; color: var(--aw-ink2); flex-shrink: 0; }
+.aw-links a:hover, .aw-links a.on { color: var(--aw-brand); background: var(--aw-brand-l); }
+.aw-links a.strong { color: var(--aw-brand); font-weight: 700; }
+.aw-links .sep { width: 1px; height: 18px; background: var(--aw-line); margin: 0 6px; flex-shrink: 0; }
+.aw-allbtn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 9px; background: var(--aw-ink); color: #fff; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: .15s; }
+.aw-allbtn:hover, .aw-allbtn.open { background: var(--aw-brand); }
+.aw-allbtn .hb { display: grid; gap: 3px; width: 15px; }
+.aw-allbtn .hb i { display: block; height: 2px; border-radius: 2px; background: currentColor; transition: .2s; }
+.aw-allbtn.open .hb i:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.aw-allbtn.open .hb i:nth-child(2) { opacity: 0; }
+.aw-allbtn.open .hb i:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+.aw-mega { position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-top: 1px solid var(--aw-line); box-shadow: 0 18px 40px rgba(0,0,0,.12); z-index: 1001; max-height: calc(100vh - 150px); overflow: auto; }
+.aw-mega[hidden], .aw-gdrop[hidden] { display: none !important; }
+.aw-mega-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 26px 24px; padding: 28px 0 22px; }
+.aw-mg { display: flex; flex-direction: column; gap: 2px; }
+.aw-mg a { font-size: 14px; color: var(--aw-ink2); padding: 4px 0; word-break: keep-all; }
+.aw-mg a:hover { color: var(--aw-brand); }
+.aw-mg a.mh { font-size: 15.5px; font-weight: 800; color: var(--aw-ink); padding: 0 0 8px; margin-bottom: 4px; border-bottom: 2px solid var(--aw-ink); }
+.aw-mg a.mh:hover { color: var(--aw-brand); border-color: var(--aw-brand); }
+.aw-ext { font-size: 11px; color: var(--aw-ink3); margin-left: 4px; }
+.aw-mega-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--aw-line); padding: 16px 0 20px; font-size: 13px; color: var(--aw-ink3); }
+.aw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--aw-line); background: #fff; cursor: pointer; font-weight: 700; font-size: 15px; white-space: nowrap; font-family: inherit; color: var(--aw-ink) !important; }
+.aw-btn.p { background: var(--aw-brand); border-color: var(--aw-brand); color: #fff !important; }
+.aw-btn.p:hover { background: var(--aw-brand-d); }
+.aw-btn.d { background: var(--aw-ink); border-color: var(--aw-ink); color: #fff !important; }
+.aw-btn.lg { height: 52px; padding: 0 26px; font-size: 16px; border-radius: 12px; }
+.aw-gdrop { position: absolute; top: calc(100% - 4px); z-index: 1002; min-width: 190px; background: #fff; border: 1px solid var(--aw-line); border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.12); padding: 8px; display: flex; flex-direction: column; }
+.aw-gdrop a { padding: 8px 12px; border-radius: 8px; font-size: 14px; color: var(--aw-ink2); white-space: nowrap; }
+.aw-gdrop a:hover { background: var(--aw-brand-l); color: var(--aw-brand); }
+
+/* ---------- 오른쪽 퀵메뉴 ---------- */
+.aw-quick { position: fixed; right: 6px; top: 50%; transform: translateY(-50%); z-index: 990; width: 62px; display: flex; flex-direction: column; gap: 4px; }
+.aw-quick .q { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; border-radius: 10px; color: #fff !important; font-size: 11px; font-weight: 700; letter-spacing: -.3px; box-shadow: 0 2px 8px rgba(0,0,0,.12); border: 0; cursor: pointer; font-family: inherit; transition: .15s; text-align: center; line-height: 1.2; }
+.aw-quick .q:hover { transform: translateX(-2px); filter: brightness(1.05); }
+.aw-quick .q svg { width: 22px; height: 22px; flex: 0 0 22px; display: block; }
+.aw-quick .q b { font-size: 15px; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; }
+.aw-quick .c0 { background: #fee500; color: #3c1e1e !important; }
+.aw-quick .c1 { background: #f07b7b; } .aw-quick .c2 { background: #f5a15f; } .aw-quick .c3 { background: #5bb85b; } .aw-quick .c4 { background: #19ce60; } .aw-quick .c5 { background: #7c6cf0; }
+.aw-quick .top { background: #fff; color: var(--aw-ink2) !important; border: 1px solid var(--aw-line); height: 46px; font-size: 10.5px; }
+@media (max-width: 1400px) { .aw-quick { width: 52px; right: 3px; } .aw-quick .q { font-size: 10px; height: 52px; } }
+@media (max-height: 640px) { .aw-quick .c5, .aw-quick .c3 { display: none; } }
+
+/* ---------- 전체 상품 페이지 ---------- */
+.aw-page { padding-bottom: 40px; }
+.aw-allp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+.aw-allp-head h1 { font-size: 30px; margin: 0; font-weight: 800; }
+.aw-allp-head p { margin: 6px 0 0; color: var(--aw-ink3); font-size: 15px; }
+.aw-allp-stat { font-size: 14px; color: var(--aw-ink2); background: var(--aw-bg); padding: 10px 16px; border-radius: 10px; }
+.aw-allp-stat b { color: var(--aw-brand); font-size: 17px; }
+.aw-allp-tabs { position: sticky; top: var(--aw-hdr-h, 131px); z-index: 20; background: #fff; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0; margin-top: 16px; border-bottom: 1px solid var(--aw-line); }
+.aw-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--aw-line); background: #fff; font-size: 14px; white-space: nowrap; color: var(--aw-ink2) !important; }
+.aw-chip small { color: var(--aw-ink3); margin-left: 4px; font-size: 13px; }
+.aw-chip.on { background: var(--aw-ink); border-color: var(--aw-ink); color: #fff !important; }
+.aw-chip.on small { color: #cfd4da; }
+.aw-allp-g { padding-top: 34px; scroll-margin-top: 210px; }
+.aw-allp-gh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+.aw-allp-gh h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.aw-allp-gh span { color: var(--aw-ink3); font-size: 14px; }
+.aw-allp-gh a { margin-left: auto; font-size: 14px; color: var(--aw-ink3); }
+.aw-allp-gh a:hover { color: var(--aw-brand); }
+.aw-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px 16px; }
+.aw-card { display: block; }
+.aw-card .ph { aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--aw-bg); position: relative; border: 1px solid var(--aw-line); }
+.aw-card .ph img { width: 100%; height: 100%; object-fit: cover; transition: .25s; display: block; }
+.aw-card:hover .ph img { transform: scale(1.04); }
+.aw-card .tag { position: absolute; left: 8px; top: 8px; background: var(--aw-brand); color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+.aw-card .tag.g { background: #7c6cf0; }
+.aw-card .nm { font-weight: 700; margin-top: 10px; font-size: 15px; }
+.aw-card .mt { font-size: 12.5px; color: var(--aw-ink3); margin-top: 2px; }
+
+/* ---------- 메인 섹션 ---------- */
+.aw-hero { position: relative; margin-top: 20px; border-radius: 22px; overflow: hidden; height: 380px; background: #f3f0ec; }
+.aw-hero .sl { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s; display: flex; align-items: center; }
+.aw-hero .sl.on { opacity: 1; z-index: 1; }
+.aw-hero .cp { padding: 0 56px; max-width: 560px; }
+.aw-hero .k { display: inline-block; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.88); color: var(--aw-brand); margin-bottom: 14px; }
+.aw-hero h2 { font-size: 40px; line-height: 1.22; margin: 0 0 14px; letter-spacing: -1.2px; font-weight: 900; }
+.aw-hero h2 em { font-style: normal; color: var(--aw-brand); }
+.aw-hero p { margin: 0 0 24px; font-size: 16px; color: var(--aw-ink2); line-height: 1.6; }
+.aw-hero .ctl { position: absolute; right: 22px; bottom: 20px; z-index: 3; display: flex; gap: 8px; align-items: center; }
+.aw-hero .ctl button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); cursor: pointer; font-size: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.aw-hero .ctl span { font-size: 13px; background: rgba(0,0,0,.45); color: #fff; padding: 4px 10px; border-radius: 14px; }
+.aw-trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.aw-trust div { background: var(--aw-bg); border-radius: 14px; padding: 14px 18px; display: flex; gap: 12px; align-items: center; font-size: 13.5px; color: var(--aw-ink2); }
+.aw-trust i { font-style: normal; font-size: 24px; }
+.aw-trust b { font-size: 19px; color: var(--aw-ink); display: block; line-height: 1.2; }
+.aw-sec { display: flex; justify-content: space-between; align-items: flex-end; margin: 52px 0 18px; }
+.aw-sec h2 { font-size: 25px; margin: 0; font-weight: 800; letter-spacing: -.8px; }
+.aw-sec a { color: var(--aw-ink3); font-size: 14px; }
+.aw-sec a:hover { color: var(--aw-brand); }
+.aw-icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.aw-icons a { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; font-weight: 600; font-size: 14.5px; }
+.aw-icons a:hover { background: var(--aw-bg); }
+.aw-icons img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; background: var(--aw-bg); flex-shrink: 0; }
+.aw-paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.aw-path { border-radius: 18px; padding: 26px; border: 1px solid var(--aw-line); display: flex; flex-direction: column; gap: 8px; background: #fff; transition: .2s; }
+.aw-path:hover { box-shadow: 0 8px 30px rgba(0,0,0,.1); transform: translateY(-2px); }
+.aw-path b { font-size: 13px; color: var(--aw-brand); }
+.aw-path h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.aw-path p { margin: 0; color: var(--aw-ink2); font-size: 14.5px; line-height: 1.6; flex: 1; }
+.aw-path .go { font-weight: 700; color: var(--aw-brand); }
+.aw-cta { display: grid; grid-template-columns: 1fr 380px; border-radius: 22px; overflow: hidden; background: var(--aw-ink); color: #fff; margin-top: 52px; }
+.aw-cta .tx { padding: 40px 44px; }
+.aw-cta .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; background: var(--aw-brand-l); color: var(--aw-brand); font-size: 12.5px; font-weight: 700; }
+.aw-cta h3 { font-size: 28px; line-height: 1.3; margin: 14px 0 10px; font-weight: 800; }
+.aw-cta p { color: #c5cbd3; margin: 0 0 22px; line-height: 1.6; }
+.aw-cta .im { background-size: cover; background-position: center; min-height: 260px; }
+.aw-cta .im.g4 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #fff; }
+.aw-cta .im.g4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aw-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.aw-steps div { background: var(--aw-bg); border-radius: 14px; padding: 20px; }
+.aw-steps b { display: block; color: var(--aw-brand); font-size: 13px; }
+.aw-steps h4 { margin: 6px 0; font-size: 16px; }
+.aw-steps p { margin: 0; font-size: 13.5px; color: var(--aw-ink2); line-height: 1.55; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 1080px) {
+  .aw-mega-grid { grid-template-columns: repeat(4, 1fr); }
+  .aw-grid, .aw-icons { grid-template-columns: repeat(4, 1fr); }
+  .aw-tel { display: none; }
+  .aw-steps { grid-template-columns: repeat(2, 1fr); }
+  .aw-cta { grid-template-columns: 1fr; } .aw-cta .im { display: none; }
+}
+@media (max-width: 760px) {
+  .aw-top { display: none; }
+  .aw-main { height: auto; flex-wrap: wrap; padding: 10px 0; gap: 10px; }
+  .aw-logo .m { height: 32px; } .aw-logo .w { height: 34px; }
+  .aw-sbox { order: 3; max-width: none; flex-basis: 100%; }
+  .aw-hot { display: none; }
+  .aw-acts { gap: 12px; font-size: 11px; } .aw-acts svg { width: 22px; height: 22px; }
+  .aw-acts a:nth-child(2) { display: none; }
+  .aw-gnb > .aw-wrap { padding: 0 12px; } .aw-wrap { padding: 0 14px; }
+  .aw-links { overflow-x: auto; scrollbar-width: none; }
+  .aw-links::-webkit-scrollbar { display: none; }
+  .aw-allbtn { padding: 0 11px 0 10px; font-size: 13.5px; height: 36px; }
+  .aw-mega-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 18px; padding: 20px 0 14px; }
+  .aw-mega { max-height: 70vh; }
+  .aw-mega-foot { flex-direction: column; align-items: stretch; }
+  .aw-quick { display: none; }
+  .aw-grid, .aw-icons { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+  .aw-allp-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .aw-hero { height: 320px; border-radius: 16px; } .aw-hero .sl::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.75) 70%, rgba(255,255,255,.3) 100%); } .aw-hero .cp { position: relative; z-index: 1; padding: 0 22px; } .aw-hero h2 { font-size: 25px; } .aw-hero p { font-size: 13.5px; } .aw-btn.lg { height: 46px; font-size: 15px; padding: 0 20px; }
+  .aw-trust div { padding: 12px; gap: 8px; font-size: 12px; } .aw-trust b { font-size: 15px; } .aw-trust i { font-size: 20px; }
+  .aw-icons { grid-template-columns: repeat(3, 1fr) !important; } .aw-icons a { flex-direction: column; text-align: center; gap: 6px; font-size: 13px; padding: 6px 2px; } .aw-icons img { width: 72px; height: 72px; }
+  .aw-sec { margin: 36px 0 14px; } .aw-sec h2 { font-size: 20px; }
+  .aw-trust { grid-template-columns: repeat(2, 1fr); }
+  .aw-paths { grid-template-columns: 1fr; }
+  .aw-cta .tx { padding: 28px 24px; } .aw-cta h3 { font-size: 22px; }
+}
