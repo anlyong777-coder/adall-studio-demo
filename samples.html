@@ -29,7 +29,7 @@
 (async () => {
   await renderChrome('samples');
   const products = await loadProducts();
-  const st = { product: qs('product') || '', industry: qs('industry') || '', q: qs('q') || '', sort: qs('sort') || 'new', page: Number(qs('page')) || 1 };
+  const st = { product: qs('product') || '', industry: qs('industry') || '', q: qs('q') || '', sort: qs('sort') || 'views', page: Number(qs('page')) || 1 };
   $('#sq').value = st.q; $('#sort').value = st.sort;
   const inds = await api('/api/public/industries');
   const withSamples = products.filter(p => p.sample_count);

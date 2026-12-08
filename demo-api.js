@@ -59,7 +59,8 @@
       var ss = (await data('samples.json')).filter(function (x) {
         return (!q.get('product') || x.product_code === q.get('product')) && (!q.get('industry') || x.industry === q.get('industry')) && matchWords(x, q.get('q'), ['title', 'keywords', 'industry', 'product_name', 'code']);
       });
-      if (q.get('sort') !== 'popular') ss = ss.slice().sort(function (a, b) { return a.code < b.code ? 1 : -1; });
+      if (q.get('sort') === 'views') ss = ss.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
+      else if (q.get('sort') !== 'popular') ss = ss.slice().sort(function (a, b) { return a.code < b.code ? 1 : -1; });
       return json(page(ss, q, 30));
     }
     if ((m = /^public\/samples\/(.+)$/.exec(path))) {
