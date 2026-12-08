@@ -16,8 +16,9 @@
     <select class="input" id="sort" style="width:auto;height:44px"><option value="new">최신순</option><option value="popular">주문 많은순</option><option value="views">조회순</option></select>
   </div>
   <div class="filter-layout">
-    <aside class="side"><h4>상품별</h4><div class="list" id="sideP"></div><h4>업종별</h4><div class="list" id="sideI"></div></aside>
+    <aside class="side"><h4>상품별</h4><div class="list" id="sideP"></div><h4>업종별</h4><div class="list indp" id="sideI"></div></aside>
     <section>
+      <div class="indbar" id="indBar"></div>
       <div class="toolbar"><div><b id="count">-</b> <span class="muted">개의 샘플</span> <span id="af" class="chips" style="display:inline-flex;margin-left:8px"></span></div></div>
       <div class="sgrid" id="grid"></div>
       <div class="pager" id="pager"></div>
@@ -36,9 +37,9 @@
   function side() {
     $('#sideP').innerHTML = `<a href="#" data-p="" class="${!st.product ? 'on' : ''}">전체</a>` + withSamples.map(p => `<a href="#" data-p="${p.code}" class="${st.product === p.code ? 'on' : ''}">${esc(p.name)}<span class="muted">${p.sample_count}</span></a>`).join('');
     $$('#sideP a').forEach(a => a.onclick = e => { e.preventDefault(); st.product = a.dataset.p; st.page = 1; load(); });
-    $('#sideI').innerHTML = `<a href="#" data-i="" class="${!st.industry ? 'on' : ''}">전체 업종</a>` + inds.map(i => `<a href="#" data-i="${esc(i.industry)}" class="${st.industry === i.industry ? 'on' : ''}">${esc(i.industry)}</a>`).join('');
-    $$('#sideI a').forEach(a => a.onclick = e => { e.preventDefault(); st.industry = a.dataset.i; st.page = 1; load(); });
-    const f = [st.q && ['q', `"${st.q}"`], st.industry && ['industry', st.industry], st.product && ['product', productBy(st.product)?.name]].filter(Boolean);
+    const pickI = v => { st.industry = v; st.page = 1; load(); };
+    indPanel($('#sideI'), inds, st.industry, pickI); indPanel($('#indBar'), inds, st.industry, pickI, 'bar');
+    const f = [st.q && ['q', `"${st.q}"`], st.industry && ['industry', indLabel(st.industry, inds)], st.product && ['product', productBy(st.product)?.name]].filter(Boolean);
     $('#af').innerHTML = f.map(([k, v]) => `<button class="chip on" data-k="${k}">${esc(v)} ✕</button>`).join('');
     $$('#af .chip').forEach(b => b.onclick = () => { st[b.dataset.k] = ''; if (b.dataset.k === 'q') $('#sq').value = ''; st.page = 1; load(); });
   }

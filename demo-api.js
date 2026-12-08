@@ -46,7 +46,7 @@
     if (path === 'public/industries') return json(await data('industries.json'));
     if (path === 'public/templates') {
       var ts = (await data('templates.json')).filter(function (t) {
-        return (!q.get('product') || t.product_code === q.get('product')) && (!q.get('industry') || t.industry === q.get('industry') || (t.keywords || '').indexOf(q.get('industry')) >= 0) &&
+        return (!q.get('product') || t.product_code === q.get('product')) && (!q.get('industry') || q.get('industry').split(',').some(function (v) { return t.industry === v || (t.keywords || '').indexOf(v) >= 0; })) &&
           matchWords(t, q.get('q'), ['title', 'keywords', 'industry', 'product_code']) && !q.get('no_thumb');
       });
       var s = q.get('sort');
@@ -57,7 +57,7 @@
     if ((m = /^public\/templates\/(\d+)$/.exec(path))) { var tb = await data('tpl-photo.json').catch(function () { return {}; }); if (tb[m[1]]) return json(tb[m[1]]); var r = await realFetch('data/tpl/' + m[1] + '.json'); return r.ok ? json(JSON.parse((await r.text()).replace(/"src":"\/(img|files)\//g, '"src":"$1/'))) : err('템플릿 없음', 404); }
     if (path === 'public/samples') {
       var ss = (await data('samples.json')).filter(function (x) {
-        return (!q.get('product') || x.product_code === q.get('product')) && (!q.get('industry') || x.industry === q.get('industry')) && matchWords(x, q.get('q'), ['title', 'keywords', 'industry', 'product_name', 'code']);
+        return (!q.get('product') || x.product_code === q.get('product')) && (!q.get('industry') || q.get('industry').split(',').indexOf(x.industry) >= 0) && matchWords(x, q.get('q'), ['title', 'keywords', 'industry', 'product_name', 'code']);
       });
       if (q.get('sort') === 'views') ss = ss.slice().sort(function (a, b) { return (b.views || 0) - (a.views || 0); });
       else if (q.get('sort') !== 'popular') ss = ss.slice().sort(function (a, b) { return a.code < b.code ? 1 : -1; });

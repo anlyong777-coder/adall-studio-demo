@@ -14,10 +14,11 @@
   <h1 class="page" id="title">템플릿으로 직접 만들기</h1>
   <p class="muted" id="sub">마음에 드는 템플릿을 고르고 문구와 사진만 바꾸세요. 인쇄용 파일은 자동으로 만들어집니다.</p>
   <div id="productBar" class="mt16"></div>
+  <div class="indbar" id="indBar"></div>
   <div class="filter-layout">
     <aside class="side">
       <h4>상품</h4><div class="list" id="sideProducts"></div>
-      <h4>업종</h4><div class="list" id="sideInd"></div>
+      <h4>업종</h4><div class="list indp" id="sideInd"></div>
     </aside>
     <section>
       <div class="toolbar">
@@ -55,15 +56,14 @@
     $('#sideProducts').innerHTML = `<a href="#" data-p="" class="${!state.product ? 'on' : ''}">전체 <span>${state.cat ? esc(state.cat) : ''}</span></a>` +
       list.map(p => `<a href="#" data-p="${p.code}" class="${state.product === p.code ? 'on' : ''}">${esc(p.name)}<span class="muted">${p.template_count}</span></a>`).join('');
     $$('#sideProducts a').forEach(a => a.onclick = e => { e.preventDefault(); state.product = a.dataset.p; state.page = 1; load(); });
-    $('#sideInd').innerHTML = `<a href="#" data-i="" class="${!state.industry ? 'on' : ''}">전체 업종</a>` +
-      inds.map(i => `<a href="#" data-i="${esc(i.industry)}" class="${state.industry === i.industry ? 'on' : ''}">${esc(i.industry)}<span class="muted">${i.c}</span></a>`).join('');
-    $$('#sideInd a').forEach(a => a.onclick = e => { e.preventDefault(); state.industry = a.dataset.i; state.page = 1; load(); });
+    const pickInd = v => { state.industry = v; state.page = 1; load(); };
+    indPanel($('#sideInd'), inds, state.industry, pickInd); if ($('#indBar')) indPanel($('#indBar'), inds, state.industry, pickInd, 'bar');
     // 상단 상품 칩 (모바일/빠른 선택)
     $('#productBar').innerHTML = `<div class="chips">${[{ code: '', name: '전체' }, ...list].map(p => `<button class="chip ${state.product === p.code ? 'on' : ''}" data-p="${p.code}">${esc(p.name)}</button>`).join('')}</div>`;
     $$('#productBar .chip').forEach(b => b.onclick = () => { state.product = b.dataset.p; state.page = 1; load(); });
     const f = [];
     if (state.q) f.push(['q', `"${state.q}"`]);
-    if (state.industry) f.push(['industry', state.industry]);
+    if (state.industry) f.push(['industry', indLabel(state.industry, inds)]);
     $('#activeFilters').innerHTML = f.map(([k, v]) => `<button class="chip on" data-k="${k}">${esc(v)} ✕</button>`).join('');
     $$('#activeFilters .chip').forEach(b => b.onclick = () => { state[b.dataset.k] = ''; state.page = 1; load(); });
     const p = productBy(state.product);
