@@ -362,3 +362,18 @@ footer.site .cs b { display: block; font-size: 22px; color: var(--ink); }
 @media (max-height: 760px) { .quick .recent { display: none; } .quick .q { height: 50px; } }
 @media (max-width: 1400px) { .quick { width: 52px; right: 3px; } .quick .q { font-size: 10px; } .quick .recent .rl img { width: 42px; height: 42px; } }
 @media (max-width: 720px) { .quick { display: none; } }
+/* 업종 묶음 패널 */
+.indp { display: block !important; margin-bottom: 24px; }
+.indp .ip-g { margin-top: 12px; }
+.indp h5 { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: var(--ink3); }
+.ip-c { display: flex; flex-wrap: wrap; gap: 5px; }
+.ip-chip { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-size: 13px; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.ip-chip:hover { border-color: var(--brand); color: var(--brand); }
+.ip-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.indbar { display: none; margin-top: 14px; }
+.indbar .ip-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+.indbar .ip-tabs::-webkit-scrollbar { display: none; }
+.indbar .ip-tab { flex-shrink: 0; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--bg); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.indbar .ip-tab.on { background: var(--ink); color: #fff; }
+.indbar .ip-tabs .ip-chip { flex-shrink: 0; }
+@media (max-width: 900px) { .indbar { display: block; } }
