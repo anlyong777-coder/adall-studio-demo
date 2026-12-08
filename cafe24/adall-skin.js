@@ -2,7 +2,7 @@
  * 애드올 카페24 새 디자인 키트
  * layout.html 의 </body> 바로 위에 넣습니다 (cafe24-skin/README.md 참고).
  *   <link rel="stylesheet" href=".../adall-skin.css">
- *   <script src=".../adall-skin.js" data-all-url="/adall/all.html" defer></script>
+ *   <script src=".../adall-skin.js" data-all-url="/allproducts.html" defer></script>
  * 하는 일
  *  1) 새 헤더: 로고 · 검색 · 주문조회/장바구니 · [전체 상품] 메가메뉴 · 잘리지 않는 메뉴 줄
  *  2) 오른쪽 퀵메뉴 (카톡상담 · 장바구니 · 주문조회 · 블로그 · 기프트 · 최근본상품 · TOP)
@@ -16,7 +16,7 @@
   var BASE = S && S.src ? S.src.replace(/[^/]*(\?.*)?$/, '') : '';
   var attr = function (k, d) { return (S && S.getAttribute('data-' + k)) || d; };
   var ASSET = attr('assets', BASE + '../');            // 로고·사진 위치 (기본: 체험판 저장소)
-  var ALL_URL = attr('all-url', '/adall/all.html');    // 전체 상품 페이지 주소
+  var ALL_URL = attr('all-url', '/allproducts.html');    // 전체 상품 페이지 주소
   var STUDIO = attr('studio', '');                     // 스튜디오 서버 주소 (있으면 템플릿 메뉴 표시)
   var L = {
     kakao: 'http://me2.do/GyI6vtBq', blog: 'https://blog.naver.com/8567533', gift: 'https://adall7.co.kr/',
@@ -252,6 +252,13 @@
     var mn = $('#adall-main'); if (mn) mainSections(mn);
     if (!$('link[rel="icon"][href*="favicon"]')) { var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = ASSET + 'img/brand/favicon.png'; document.head.appendChild(ic); }
   }
+  // 디자인 보관함 미리보기(/skin-skinNN/) 중에는 내부 링크도 같은 스킨으로 이동
+  var PV = (location.pathname.match(/^\/skin-[^/]+/) || [''])[0];
+  if (PV) document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) !== '/' || h.charAt(1) === '/' || h.indexOf(PV + '/') === 0) return;
+    a.setAttribute('href', PV + h);
+  }, true);
   window.adallSkin = { menu: MENU, allProducts: allProducts, mainSections: mainSections };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
