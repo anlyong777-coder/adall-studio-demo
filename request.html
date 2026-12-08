@@ -50,7 +50,7 @@
     a.className = 'pcard2';
     a.href = `order.html?type=request&product=${p.code}`;
     a.innerHTML = `<div class="ph">${productPhoto(p) ? `<img src="${productPhoto(p)}" alt="" loading="lazy">` : `<div style="height:100%;display:grid;place-items:center;background:${color}14;font-size:54px;font-weight:900;color:${color}">${esc(ch)}</div>`}</div>
-      <div class="nm">${esc(p.name)}</div><div class="pr">${won(minPrice(p))}<span class="mt" style="font-weight:400"> 부터</span></div>
+      <div class="nm">${esc(p.name)}</div><div class="pr">${minPrice(p) ? won(minPrice(p)) + '<span class="mt" style="font-weight:400"> 부터</span>' : '상담 견적'}</div>
       <div class="mt">디자인비 ${p.design_fee ? won(p.design_fee) : '무료'} · 제작 ${p.lead_days}일</div>`;
     el.appendChild(a);
   }

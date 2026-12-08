@@ -87,7 +87,7 @@
   // 베스트 상품 카드
   const best = ['magnet1', 'card2', 'sticker', 'flyer1', 'car-magnet', 'coupon', 'banner', 'placard', 'review-sticker', 'magnet-sticker'].map(c => productBy(c)).filter(Boolean);
   $('#best').innerHTML = best.map((p, i) => `<a class="pcard2" href="templates.html?product=${p.code}"><div class="ph"><img src="${productPhoto(p)}" alt="${esc(p.name)}" loading="lazy">${i < 3 ? '<span class="tag">BEST</span>' : ''}</div>
-    <div class="nm">${esc(p.name)}</div><div class="pr">${won(minPrice(p))}<span class="mt" style="font-weight:400"> 부터</span></div><div class="mt">템플릿 ${p.template_count}개 · ${esc(p.summary || '')}</div></a>`).join('');
+    <div class="nm">${esc(p.name)}</div><div class="pr">${minPrice(p) ? won(minPrice(p)) + '<span class="mt" style="font-weight:400"> 부터</span>' : '상담 견적'}</div><div class="mt">템플릿 ${p.template_count}개 · ${esc(p.summary || '')}</div></a>`).join('');
   api('/api/public/templates?size=1').then(r => $('#stT').textContent = r.total.toLocaleString() + '개');
   api('/api/public/samples?size=1').then(r => { if (r.total > 1000) $('#stS').textContent = r.total.toLocaleString() + '개'; });
 

@@ -86,7 +86,8 @@
       var prods = await data('products.json'); var pr = prods.find(function (p) { return p.code === body.product_code; });
       var amount = 0, summary = '';
       if (pr) {
-        var row = pr.price_table.find(function (t) { return t.size === body.size_label && Number(t.qty) === Number(body.qty); });
+        var vals = Object.keys(body.options || {}).map(function (k) { return body.options[k]; });
+        var row = pr.price_table.find(function (t) { return t.size === body.size_label && Number(t.qty) === Number(body.qty) && (!t.v || String(t.v).split('|').every(function (x) { return vals.indexOf(x) >= 0; })); });
         var add = 0; var ot = [];
         pr.options.forEach(function (o) { var ch = o.choices.find(function (c) { return c.label === (body.options || {})[o.name]; }); if (ch) { add += Number(ch.add || 0); ot.push(o.name + ':' + ch.label); } });
         amount = (row ? Number(row.price) : 0) + add;

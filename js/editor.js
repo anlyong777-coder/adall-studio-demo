@@ -727,7 +727,9 @@
       const u = new URL(ret); u.searchParams.set('adall_design', r.code);
       location.href = u.toString(); return;
     }
-    const cafeNo = (product.cafe24_product_no || '').split(',')[0].trim();
+    // 카페24 연결: 이 사이즈의 기본(가장 적은 수량) 카페24 상품. 수량·옵션을 고르려면 주문서 화면에서 선택
+    const sizeRow = (product.price_table || []).filter(t => t.size === size.label && !t.quote).sort((a, b) => a.qty - b.qty)[0];
+    const cafeNo = String(sizeRow?.c24 || '').trim();
     const shopLink = site.shop_url && cafeNo ? `${site.shop_url.replace(/\/$/, '')}/product/detail.html?product_no=${cafeNo}&adall_design=${r.code}` : '';
     const editLink = `${location.href.replace(/[^/]*$/, '')}editor.html?design=${r.code}&token=${r.edit_token}`;
     const m = modal('디자인이 저장되었어요', `
@@ -735,8 +737,8 @@
       <div class="muted small">디자인코드</div><div style="font-size:30px;font-weight:900;letter-spacing:2px;color:var(--brand)">${r.code}</div>
       <p class="small muted">주문 시 이 코드로 디자인이 자동 연결되어 바로 제작에 들어갑니다.</p></div>
       <div class="mt16" style="display:flex;flex-direction:column;gap:8px">
-        ${shopLink ? `<a class="btn primary lg block" href="${shopLink}">쇼핑몰에서 결제하기 (카드/간편결제)</a>` : ''}
-        <a class="btn ${shopLink ? '' : 'primary lg'} block" href="order.html?design=${r.code}&token=${r.edit_token}&product=${product.code}&size=${encodeURIComponent(size.label)}">주문서 작성하기 (무통장입금)</a>
+        ${shopLink ? `<a class="btn primary lg block" href="${shopLink}">쇼핑몰에서 바로 결제 (${esc(size.label)} ${Number(sizeRow.qty).toLocaleString()}${qtyUnit(product, sizeRow.qty)} · ${won(sizeRow.price)})</a>` : ''}
+        <a class="btn ${shopLink ? '' : 'primary lg'} block" href="order.html?design=${r.code}&token=${r.edit_token}&product=${product.code}&size=${encodeURIComponent(size.label)}">다른 수량·옵션으로 주문하기 (카드/무통장)</a>
         <button class="btn block" id="copyEdit">나중에 이어서 편집할 링크 복사</button>
         <a class="btn ghost block" href="${r.print_file}" target="_blank">인쇄용 PDF 확인</a>
       </div>`);

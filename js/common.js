@@ -69,6 +69,12 @@ async function loadProducts() {
 }
 const productBy = code => (PRODUCTS || []).find(p => p.code === code);
 function minPrice(p) { const t = (p.price_table || []).map(r => Number(r.price)).filter(Boolean); return t.length ? Math.min(...t) : 0; }
+// 카페24 상품 연결: 가격표 행(r.c24 = 카페24 상품번호, r.v = 옵션 구분값 '|' 구분, r.opt = 카페24에서 고를 옵션, r.quote = 견적 후 결제)
+const rowVarOk = (r, opts) => !r.v || String(r.v).split('|').every(x => Object.values(opts || {}).includes(x));
+const sizeRows = (p, size, opts) => (p.price_table || []).filter(r => r.size === size && rowVarOk(r, opts));
+const priceRow = (p, size, qty, opts) => sizeRows(p, size, opts).find(r => Number(r.qty) === Number(qty));
+const qtyUnit = (p, q) => p.unit || (p.price_table || []).find(r => r.unit)?.unit || (Number(q) >= 100 ? '장' : '개');
+const shopProductUrl = (no, extra = '') => `${shopBase()}/product/detail.html?product_no=${no}${extra}`;
 
 const CAT_STYLE = {
   '종이자석': ['#ff5a1f', '자'], '자석스티커': ['#f76707', '석'], '차량용자석': ['#1c7ed6', '차'], '명함': ['#495057', '명'], '쿠폰': ['#e64980', '쿠'],

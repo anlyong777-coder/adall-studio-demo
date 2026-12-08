@@ -68,7 +68,7 @@
           <button class="opt" data-v="후불(거래처)">후불 (기존 거래처)<small>담당자 확인 후 진행</small></button>
         </div>
         <div class="field mt16"><label>증빙</label><select class="input" id="tax"><option value="">필요 없음</option><option>현금영수증 (개인)</option><option>현금영수증 (사업자)</option><option>세금계산서</option></select></div>
-        <div class="card" id="cafeBox" style="display:none;background:var(--bg);border:0;padding:16px"><b>카드 · 간편결제를 원하시나요?</b><p class="small muted" style="margin:6px 0 10px">쇼핑몰에서 결제하시면 이 주문서 없이도 자동 접수돼요.</p><a class="btn sm dark" id="cafeLink" href="#">쇼핑몰에서 결제하기 →</a></div>
+        <div class="card" id="cafeBox" style="display:none;background:var(--bg);border:0;padding:16px"><b>카드 · 간편결제를 원하시나요?</b><p class="small muted" style="margin:6px 0 10px">쇼핑몰에서 결제하시면 이 주문서 없이도 자동 접수돼요.</p><div id="cafeInfo" class="small" style="margin:0 0 10px;line-height:1.7"></div><a class="btn sm dark" id="cafeLink" href="#">쇼핑몰에서 결제하기 →</a></div>
       </div>
     </div>
     <aside class="card summary">
@@ -123,49 +123,65 @@
   if (type === 'self' && st.product) $('#productField').style.display = 'none';
   sel.onchange = () => { st.product = productBy(sel.value); st.size = ''; st.qty = 0; st.options = {}; drawOptions(); };
 
+  function variantOpts(p) {
+    const all = p.price_table.filter(r => r.size === st.size);
+    return p.options.map(o => o.variant ? { ...o, choices: o.choices.filter(c => all.some(r => r.v && String(r.v).split('|').includes(c.label))) } : o).filter(o => o.choices.length);
+  }
   function drawOptions() {
     const p = st.product;
-    if (!p) { $('#sizes').innerHTML = '<span class="muted small">상품을 먼저 선택하세요.</span>'; $('#qtys').innerHTML = ''; $('#opts').innerHTML = ''; summary(); return; }
+    if (!p) { $('#sizes').innerHTML = '<span class="muted small">상품을 먼저 선택하세요.</span>'; $('#qtys').innerHTML = ''; $('#opts').innerHTML = ''; $('#cafeBox').style.display = 'none'; summary(); return; }
     let sizes = [...new Set(p.price_table.map(r => r.size))];
     if (!sizes.includes(st.size)) st.size = sizes[0];
     if (type === 'self') sizes = [st.size];
     $('#sizes').innerHTML = sizes.map(s => `<button class="opt ${s === st.size ? 'on' : ''}" data-s="${esc(s)}">${esc(s || '기본')}</button>`).join('');
     $$('#sizes .opt').forEach(b => b.onclick = () => { if (type === 'self') return toast('디자인 사이즈는 편집기에서 바꿀 수 있어요.'); st.size = b.dataset.s; st.qty = 0; drawOptions(); });
-    const rows = p.price_table.filter(r => r.size === st.size);
+    // 옵션: 카페24 상품을 가르는 옵션(variant)은 이 사이즈에 실제 있는 값만 보여줌
+    const opts = variantOpts(p);
+    opts.forEach(o => { if (!o.choices.some(c => c.label === st.options[o.name])) st.options[o.name] = o.choices[0]?.label; });
+    Object.keys(st.options).forEach(k => { if (!opts.some(o => o.name === k)) delete st.options[k]; });
+    let rows = sizeRows(p, st.size, st.options);
+    if (!rows.length) rows = p.price_table.filter(r => r.size === st.size);
     if (!rows.some(r => Number(r.qty) === Number(st.qty))) st.qty = rows[0]?.qty;
-    $('#qtys').innerHTML = rows.map(r => `<button class="opt ${Number(r.qty) === Number(st.qty) ? 'on' : ''}" data-q="${r.qty}">${Number(r.qty).toLocaleString()}${r.qty >= 100 ? '장' : '개'}<small>${won(r.price)}</small></button>`).join('');
+    $('#qtys').innerHTML = rows.map(r => `<button class="opt ${Number(r.qty) === Number(st.qty) ? 'on' : ''}" data-q="${r.qty}">${Number(r.qty).toLocaleString()}${qtyUnit(p, r.qty)}<small>${r.quote ? '견적' : won(r.price)}</small></button>`).join('');
     $$('#qtys .opt').forEach(b => b.onclick = () => { st.qty = Number(b.dataset.q); drawOptions(); });
-    $('#opts').innerHTML = p.options.map((o, i) => {
-      if (!st.options[o.name]) st.options[o.name] = o.choices[0]?.label;
-      return `<div class="field"><label>${esc(o.name)}</label><div class="opt-grid">${o.choices.map(c => `<button class="opt ${st.options[o.name] === c.label ? 'on' : ''}" data-o="${esc(o.name)}" data-c="${esc(c.label)}">${esc(c.label)}<small>${c.add ? '+' + won(c.add) : '추가금 없음'}</small></button>`).join('')}</div></div>`;
-    }).join('');
+    $('#opts').innerHTML = opts.map(o => `<div class="field"><label>${esc(o.name)}</label><div class="opt-grid">${o.choices.map(c => `<button class="opt ${st.options[o.name] === c.label ? 'on' : ''}" data-o="${esc(o.name)}" data-c="${esc(c.label)}">${esc(c.label)}<small>${c.add ? '+' + won(c.add) : o.variant ? '' : '추가금 없음'}</small></button>`).join('')}</div></div>`).join('');
     $$('#opts .opt').forEach(b => b.onclick = () => { st.options[b.dataset.o] = b.dataset.c; drawOptions(); });
-    const no = (p.cafe24_product_no || '').split(',')[0].trim();
-    if (no && site.shop_url) {
+    // 카페24 연결: 고른 사이즈/수량/옵션에 해당하는 카페24 상품으로 바로 이동
+    const row = priceRow(p, st.size, st.qty, st.options);
+    const no = String(row?.c24 || (row ? '' : (p.cafe24_product_no || '').split(',')[0]) || '').trim();
+    if (site.shop_url && (no || p.cafe24_cate_no)) {
       $('#cafeBox').style.display = 'block';
       const extra = qs('design') ? `&adall_design=${qs('design')}` : qs('sample') ? `&adall_sample=${encodeURIComponent(qs('sample'))}` : '';
-      $('#cafeLink').href = `${site.shop_url.replace(/\/$/, '')}/product/detail.html?product_no=${no}${extra}`;
+      $('#cafeLink').href = no ? shopProductUrl(no, extra) : shopListUrl(p.cafe24_cate_no);
+      const addons = opts.flatMap(o => o.choices.filter(c => c.c24 && st.options[o.name] === c.label));
+      $('#cafeInfo').innerHTML = [
+        no ? `카페24 상품번호 <b>${esc(no)}</b>` : '',
+        row?.opt ? `카페24에서 고를 옵션: <b>${esc(row.opt)}</b>` : '',
+        row?.unit && Number(st.qty) > 1 && !row?.quote ? `주문 수량: <b>${Number(st.qty).toLocaleString()}${esc(row.unit)}</b>` : '',
+        row?.note ? esc(row.note) : '',
+        ...addons.map(c => `함께 구매: <a href="${shopProductUrl(c.c24)}" target="_blank">${esc(c.label)} (${won(c.add)})</a>`)
+      ].filter(Boolean).join('<br>');
     } else $('#cafeBox').style.display = 'none';
     summary();
   }
   function calc() {
     const p = st.product; if (!p) return { print: 0, add: 0, fee: 0, total: 0 };
-    const row = p.price_table.find(r => r.size === st.size && Number(r.qty) === Number(st.qty));
+    const row = priceRow(p, st.size, st.qty, st.options);
     const add = p.options.reduce((s, o) => s + Number(o.choices.find(c => c.label === st.options[o.name])?.add || 0), 0);
     const fee = ['request', 'sample'].includes(type) ? Number(p.design_fee || 0) : 0;
     const print = Number(row?.price || 0);
-    return { print, add, fee, total: print + add + fee };
+    return { print, add, fee, total: print + add + fee, quote: !!row?.quote };
   }
   function summary() {
     const p = st.product, c = calc();
     $('#sumRows').innerHTML = p ? `
       <div class="sum-row"><span class="muted">상품</span><span>${esc(p.name)}</span></div>
       <div class="sum-row"><span class="muted">사이즈</span><span>${esc(st.size || '-')}</span></div>
-      <div class="sum-row"><span class="muted">수량</span><span>${st.qty ? Number(st.qty).toLocaleString() : '-'}</span></div>
+      <div class="sum-row"><span class="muted">수량</span><span>${st.qty ? Number(st.qty).toLocaleString() + qtyUnit(p, st.qty) : '-'}</span></div>
       ${Object.entries(st.options).map(([k, v]) => `<div class="sum-row"><span class="muted">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
-      <div class="sum-row"><span class="muted">인쇄비</span><span>${won(c.print + c.add)}</span></div>
-      ${['request', 'sample'].includes(type) ? `<div class="sum-row"><span class="muted">디자인비</span><span>${c.fee ? won(c.fee) : '무료'}</span></div>` : ''}` : '<p class="muted small">상품을 선택하세요.</p>';
-    $('#total').textContent = won(c.total);
+      <div class="sum-row"><span class="muted">인쇄비</span><span>${c.quote ? '상담 후 안내' : won(c.print + c.add)}</span></div>
+      ${['request', 'sample'].includes(type) ? `<div class="sum-row"><span class="muted">디자인비</span><span>${c.fee ? won(c.fee) : '무료'}</span></div>` : ''}` : '<p class="small muted">상품을 선택하세요.</p>';
+    $('#total').textContent = c.quote ? '견적 후 안내' : won(c.total);
   }
   drawOptions();
 

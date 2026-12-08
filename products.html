@@ -44,7 +44,7 @@
     return `<a class="allp-card" href="${menuItemUrl(i)}"${menuItemAttr(i)}>
       <div class="ph">${img ? `<img src="${img}" alt="${esc(i[0])}" loading="lazy">` : ''}${p ? (p.template_count ? '<span class="tag">템플릿</span>' : '<span class="tag">주문제작</span>') : '<span class="tag shop">쇼핑몰</span>'}</div>
       <div class="nm">${esc(i[0])}</div>
-      ${p ? `<div class="pr">${won(minPrice(p))}<span> 부터</span></div><div class="mt">${p.template_count ? `템플릿 ${p.template_count}개 · 바로 만들기` : '디자인 의뢰 · 파일 주문'}</div>`
+      ${p ? `<div class="pr">${minPrice(p) ? won(minPrice(p)) + '<span> 부터</span>' : '상담 견적'}</div><div class="mt">${p.template_count ? `템플릿 ${p.template_count}개 · 바로 만들기` : '디자인 의뢰 · 파일 주문'}</div>`
           : `<div class="mt">${i[3] ? '애드올기프트에서 주문' : '애드올 쇼핑몰에서 주문'} ↗</div>`}</a>`;
   };
   $('#groups').innerHTML = ADALL_MENU.map((m, k) => `<section class="allp-g" id="g${k}">
