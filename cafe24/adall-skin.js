@@ -22,10 +22,15 @@
     kakao: 'http://me2.do/GyI6vtBq', blog: 'https://blog.naver.com/8567533', gift: 'https://adall7.co.kr/',
     designall: 'http://www.design-all.co.kr/', photo: 'http://www.photo-screen.co.kr/index.html',
     order: 'https://adtalk.co.kr/form/order.php', adtalk: 'https://adtalk.co.kr/', samples: '/board/free/list.html?board_no=12',
-    pay: '/product/list.html?cate_no=694', review: '/board/product/list.html', guide: '/board/free/list.html?board_no=1002',
+    pay: '/product/detail.html?product_no=816', payCate: 694, payNo: 816, review: '/board/product/list.html', guide: '/board/free/list.html?board_no=1002',
     myorder: '/myshop/order/list.html', basket: '/order/basket.html', recent: '/product/recent_view_product.html'
   };
   var cate = function (n) { return '/product/list.html?cate_no=' + n; };
+  // 결제페이지(분류 694)는 '빠른결제(실시간계좌이체·카드결제·개인결제)' 한 상품만 쓰므로 목록·샘플보기 머리말 없이 그 상품 화면으로 바로 이동
+  if (/\/product\/list\.html$/.test(location.pathname) && new RegExp('[?&]cate_no=' + L.payCate + '(&|$)').test(location.search)) {
+    location.replace(((/^\/skin-[^/]+/.exec(location.pathname) || [''])[0]) + L.pay);
+    return;
+  }
   var THUMB = 'https://ad-all.co.kr/web/product/medium/';
   // [이름, 카페24 분류번호, 대표사진, (외부링크)]
   var MENU = [
@@ -34,8 +39,9 @@
     { g: '스티커', items: [['일반스티커', 70, 'ai:p-sticker'], ['도무송스티커', 71, '202301/08e45317d73be2920521ac60797079a6.jpg'], ['신매직스티커', 270, '202105/271592105f2ba6a61820233391889860.jpg'], ['배달리뷰스티커', 2841, 'ai:p-review-sticker'], ['손글씨포스트잇', 2839, 'ai:p-postit'], ['손글씨스티커', 2836, '202410/8cd2d9b34e715895c10b9136210e7b2c.jpg']] },
     { g: '전단지', items: [['단면전단지', 36, 'ai:p-flyer'], ['양면전단지', 36, '202107/8aacb1b5bad7d9a25ba0b65564860ca0.jpg']] },
     { g: '봉투', items: [['컬러소봉투', 286, 'ai:p-envelope'], ['컬러대봉투', 285, '202107/2f5b0692de0601f78e5ad2026feee0ff.jpg'], ['흑백소봉투', 289, '202105/ce77c6649d2e8086744d7a27b5f2f8f4.jpg'], ['흑백대봉투', 287, '202105/cb5b56a8f3b1689aeeff307825e1c805.jpg']] },
-    { g: '판촉물', items: [['오프너', 34, '202508/4b8ea4c573f388935b1074170f89211b.jpg'], ['부채', 272, '202107/7e29d27aa2f303edd6962cee8133f679.jpg'], ['이쑤시개', 271, '202105/8191b5ce803186fc2c98c0ae15653145.jpg']] },
-    { g: '기프트·판촉물', ext: L.gift, items: [
+    { g: '서식지', items: [['빌지', 112, 'ai:p-billji'], ['NCR지', 113, '202108/4718ac13c85e95675fe1f9d37121e2e2.jpg']] },
+    { g: '기프트·판촉', ext: L.gift, items: [
+      ['오프너', 34, '202508/4b8ea4c573f388935b1074170f89211b.jpg'], ['부채', 272, '202107/7e29d27aa2f303edd6962cee8133f679.jpg'], ['이쑤시개', 271, '202105/8191b5ce803186fc2c98c0ae15653145.jpg'],
       ['휴대폰용품', 0, 'https://adall7.co.kr/data/goods/754551/thumb-7s5wvndL69ChjGej6lfSxZdesPaS4L_202x202.jpg', 'https://adall7.co.kr/shop/list.php?ca_id=012'],
       ['USB/전자기기', 0, 'https://adall7.co.kr/data/goods/654781/thumb-yr5R1bgFkk5mZlPlrjrgFDfTtd8CV1_202x202.jpg', 'https://adall7.co.kr/shop/list.php?ca_id=003'],
       ['가정/생활', 0, 'https://adall7.co.kr/data/goods/454787/thumb-aeubSbFK2Ly11v4QTYkCDK3dD5s1z6_202x202.jpg', 'https://adall7.co.kr/shop/list.php?ca_id=005'],
@@ -46,7 +52,6 @@
       ['건강/여행/레저', 0, 'https://adall7.co.kr/data/goods/732992/thumb-vBB97wgnZVQkZ4umcyKAc8jWufzsQK_202x202.jpg', 'https://adall7.co.kr/shop/list.php?ca_id=004'],
       ['우산', 0, 'https://adall7.co.kr/data/goods/765876/thumb-c75PLjBzTDgGbPJH1XhvAMz3adWv79_202x202.png', 'https://adall7.co.kr/shop/list.php?ca_id=010'],
       ['상패/트로피', 0, 'https://adall7.co.kr/data/goods/942149/thumb-gy3hs13nX7spmACD3rVDZ79X3YB3Rj_202x202.jpg', 'https://adall7.co.kr/shop/list.php?ca_id=006']] },
-    { g: '서식지', items: [['빌지', 112, 'ai:p-billji'], ['NCR지', 113, '202108/4718ac13c85e95675fe1f9d37121e2e2.jpg']] },
     { g: '명함/쿠폰', items: [['명함', 33, 'ai:p-card'], ['쿠폰', 273, 'ai:p-coupon'], ['스크래치복권', 116, '202110/b95d19d78382861c255a4fa428d71ca1.jpg']] },
     { g: '상업인쇄물', items: [['카달로그/브로셔', 275, '202105/810613a9cfba471a7a3755f8559ce0e6.jpg'], ['리플렛/팜플렛', 274, '202105/f7fa87546b2ef35a67b09e6399a27c3a.jpg'], ['포스터', 276, 'ai:p-poster']] },
     { g: '실사출력', items: [['A형철재입간판', 537, '202105/e0087f3b539abfe6ce69db87afc6b06f.jpg'], ['유포지/켈지', 277, '202105/8c0a3bc961ddbcd714481f76c8cc41d7.jpg'], ['배너', 115, 'ai:p-banner'], ['현수막', 38, 'ai:p-placard'], ['에어간판', 2870, '202403/c972b6f8227ea37556eef9b807c34c5c.jpg']] },

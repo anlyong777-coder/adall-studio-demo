@@ -92,9 +92,10 @@ const ADALL_MENU = [
   { g: '스티커', items: [['일반스티커', 70, 'sticker'], ['도무송스티커', 71], ['신매직스티커', 270], ['배달리뷰스티커', 2841, 'review-sticker'], ['손글씨포스트잇', 2839, 'postit'], ['손글씨스티커', 2836]] },
   { g: '전단지', items: [['단면전단지', 36, 'flyer1'], ['양면전단지', 36, 'flyer2']] },
   { g: '봉투', items: [['컬러소봉투', 286, 'envelope'], ['컬러대봉투', 285], ['흑백소봉투', 289], ['흑백대봉투', 287]] },
-  { g: '판촉물', items: [['오프너', 34], ['부채', 272], ['이쑤시개', 271]] },
+  { g: '서식지', items: [['빌지', 112, 'billji'], ['NCR지', 113, 'billji']] },
   // 애드올기프트(adall7.co.kr) 판촉물·기프트 대분류: [이름, -, -, 링크, 대표사진]
-  { g: '기프트·판촉물', site: 'https://adall7.co.kr', items: [
+  { g: '기프트·판촉', site: 'https://adall7.co.kr', items: [
+    ['오프너', 34], ['부채', 272], ['이쑤시개', 271],
     ['휴대폰용품', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=012', 'https://adall7.co.kr/data/goods/754551/thumb-7s5wvndL69ChjGej6lfSxZdesPaS4L_202x202.jpg'],
     ['USB/전자기기', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=003', 'https://adall7.co.kr/data/goods/654781/thumb-yr5R1bgFkk5mZlPlrjrgFDfTtd8CV1_202x202.jpg'],
     ['가정/생활', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=005', 'https://adall7.co.kr/data/goods/454787/thumb-aeubSbFK2Ly11v4QTYkCDK3dD5s1z6_202x202.jpg'],
@@ -105,7 +106,6 @@ const ADALL_MENU = [
     ['건강/여행/레저', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=004', 'https://adall7.co.kr/data/goods/732992/thumb-vBB97wgnZVQkZ4umcyKAc8jWufzsQK_202x202.jpg'],
     ['우산', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=010', 'https://adall7.co.kr/data/goods/765876/thumb-c75PLjBzTDgGbPJH1XhvAMz3adWv79_202x202.png'],
     ['상패/트로피', 0, '', 'https://adall7.co.kr/shop/list.php?ca_id=006', 'https://adall7.co.kr/data/goods/942149/thumb-gy3hs13nX7spmACD3rVDZ79X3YB3Rj_202x202.jpg']] },
-  { g: '서식지', items: [['빌지', 112, 'billji'], ['NCR지', 113, 'billji']] },
   { g: '명함/쿠폰', items: [['명함', 33, 'card2'], ['쿠폰', 273, 'coupon'], ['스크래치복권', 116]], extra: ['card1'] },
   { g: '상업인쇄물', items: [['카달로그/브로셔', 275], ['리플렛/팜플렛', 274], ['포스터', 276, 'poster']] },
   { g: '실사출력', items: [['A형철재입간판', 537], ['유포지/켈지', 277], ['배너', 115, 'banner'], ['현수막', 38, 'placard'], ['에어간판', 2870]] },
