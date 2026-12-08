@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<script src="demo-api.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전체 상품 - 애드올 스튜디오</title>
+<meta name="description" content="종이자석전단지, 스티커, 전단지, 명함, 봉투, 현수막, 디자인·마케팅 서비스까지 애드올의 모든 상품을 한눈에 보세요.">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/common.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="allp-head">
+    <div><h1 class="page" style="margin-bottom:0">전체 상품</h1>
+      <p class="muted">애드올의 모든 인쇄·디자인·마케팅 상품을 한눈에 보세요. <b style="color:var(--brand)">템플릿</b> 표시 상품은 바로 직접 디자인할 수 있고, 나머지는 애드올 쇼핑몰에서 주문할 수 있어요.</p></div>
+    <div class="allp-stat" id="stat"></div>
+  </div>
+  <nav class="allp-tabs" id="tabs"></nav>
+  <div id="groups"></div>
+  <section class="banner-cta mt24" style="margin-top:56px">
+    <div class="tx"><span class="badge brand">찾는 상품이 없나요?</span>
+      <h3 class="mt16">원하는 홍보물을<br>디자이너에게 맡겨보세요</h3>
+      <p>상품 전문 디자이너가 자동 배정되고, 시안은 카카오톡 링크로 받아 볼 수 있어요.</p>
+      <div class="row wrapf"><a class="btn primary" href="request.html">디자인 의뢰하기</a></div></div>
+    <div class="im" style="background-image:url('img/ai/p-logo.jpg')"></div>
+  </section>
+</main>
+<script>
+(async () => {
+  await renderChrome('products');
+  await loadProducts();
+  const hdr = document.querySelector('header.site');
+  const setH = () => document.documentElement.style.setProperty('--hdr-h', (hdr ? hdr.offsetHeight : 0) + 'px');
+  setH(); addEventListener('resize', setH);
+
+  const total = ADALL_MENU.reduce((s, m) => s + m.items.length, 0);
+  const editable = ADALL_MENU.reduce((s, m) => s + m.items.filter(i => i[2]).length, 0);
+  $('#stat').innerHTML = `<b>${ADALL_MENU.length}</b>개 분류 · <b>${total}</b>개 상품 · 템플릿 제작 <b>${editable}</b>개`;
+  $('#tabs').innerHTML = ADALL_MENU.map((m, k) => `<a class="chip" data-k="${k}" href="#g${k}">${esc(m.g)}&nbsp;<span class="muted">${m.items.length}</span></a>`).join('');
+
+  const card = i => {
+    const p = i[2] && productBy(i[2]);
+    const img = (p && productPhoto(p)) || itemThumb(i);
+    return `<a class="allp-card" href="${menuItemUrl(i)}"${menuItemAttr(i)}>
+      <div class="ph">${img ? `<img src="${img}" alt="${esc(i[0])}" loading="lazy">` : ''}${p ? (p.template_count ? '<span class="tag">템플릿</span>' : '<span class="tag">주문제작</span>') : '<span class="tag shop">쇼핑몰</span>'}</div>
+      <div class="nm">${esc(i[0])}</div>
+      ${p ? `<div class="pr">${won(minPrice(p))}<span> 부터</span></div><div class="mt">${p.template_count ? `템플릿 ${p.template_count}개 · 바로 만들기` : '디자인 의뢰 · 파일 주문'}</div>`
+          : `<div class="mt">${i[3] ? '애드올기프트에서 주문' : '애드올 쇼핑몰에서 주문'} ↗</div>`}</a>`;
+  };
+  $('#groups').innerHTML = ADALL_MENU.map((m, k) => `<section class="allp-g" id="g${k}">
+    <div class="allp-gh"><h2>${esc(m.g)}</h2><span class="muted">${m.items.length}개 상품</span>
+      ${m.items.some(i => i[2]) ? `<a href="templates.html?cat=${encodeURIComponent(m.g)}">이 분류 템플릿 보기 →</a>` : `<a href="${m.site || shopListUrl(m.items[0][1])}" target="_blank" rel="noopener">${m.site ? '애드올기프트 바로가기' : '쇼핑몰에서 보기'} ↗</a>`}</div>
+    <div class="allp-grid">${m.items.map(card).join('')}</div></section>`).join('');
+
+  // 스크롤 위치에 맞춰 분류 탭 표시
+  const tabs = $$('#tabs .chip'), secs = $$('.allp-g');
+  const spy = () => {
+    let cur = 0; const y = (hdr ? hdr.offsetHeight : 0) + 90;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= y) cur = k; });
+    tabs.forEach((t, k) => t.classList.toggle('on', k === cur));
+    const on = tabs[cur]; if (on) { const box = $('#tabs'); const l = on.offsetLeft - box.offsetLeft; if (l < box.scrollLeft || l + on.offsetWidth > box.scrollLeft + box.clientWidth) box.scrollLeft = l - 20; }
+  };
+  addEventListener('scroll', spy, { passive: true }); spy();
+  if (location.hash) setTimeout(() => { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }, 60);
+})();
+</script>
+</body>
+</html>
