@@ -244,12 +244,103 @@
     restart();
   }
 
+
+  // ===== 업종 묶음 (비즈하우스형): 59개 업종을 8묶음 36개로 합쳐서 짧게 =====
+  // [묶음, [[칩 이름, [포함 키워드...]], ...]] — 위에서부터 먼저 맞는 칩에 들어감 (애견이 병원보다 먼저)
+  var IND = [
+    ['한식·고기', [['한식·백반', ['한식', '백반', '찌개']], ['고기·곱창', ['고기', '곱창']], ['족발·닭발', ['족발', '닭발']], ['탕·찜요리', ['탕요리', '찜요리']], ['도시락·죽', ['도시락', '죽전문']]]],
+    ['배달·분식', [['치킨', ['치킨']], ['피자·햄버거', ['피자', '햄버거']], ['중식·탕수육', ['중식', '탕수육']], ['분식·돈까스', ['분식', '돈까스']], ['국수·냉면', ['국수', '냉면']]]],
+    ['카페·주점·외식', [['카페·디저트', ['커피', '카페', '디저트', '베이커리']], ['회·초밥', ['회전문', '초밥']], ['호프·주점', ['맥주', '호프', '주점']], ['기타 음식점', ['음식점기타', '기타요리']]]],
+    ['학원·교육', [['입시·보습', ['수학', '영어', '단과', '입시']], ['공부방·과외', ['과외', '공부방', '독서', '논술']], ['유아·어린이', ['유아', '어린이']], ['예체능·스포츠', ['음악', '예능', '태권도', '스포츠', '미술', '체육']], ['기타 학원', ['학원기타']]]],
+    ['뷰티·건강·병원', [['헤어·네일·피부', ['헤어', '네일', '피부', '미용']], ['헬스·요가', ['헬스', '요가', '필라테스']], ['애견·동물병원', ['애견', '동물', '애완']], ['병원·의료', ['의료', '병원', '한의원', '복지']]]],
+    ['부동산·생활', [['부동산·분양', ['부동산', '분양']], ['인테리어·설비', ['인테리어', '누수', '설비', '수리', '청소', '시공']], ['이사·렌탈', ['렌탈', '이사', '배달', '심부름', '운송']], ['세탁소', ['세탁']], ['자동차', ['자동차']]]],
+    ['쇼핑·IT·금융', [['휴대폰·인터넷', ['핸드폰', '휴대폰', '인터넷', '통신']], ['컴퓨터·PC방', ['컴퓨터', 'pc방', '게임']], ['마트·식품', ['마트', '반찬', '식품', '유통']], ['의류·꽃집', ['의류', '패션', '꽃집']], ['매입·대출', ['거래', '매입', '판매', '대출', '파산']]]],
+    ['종교·광고·기타', [['종교', ['종교']], ['안내·제품광고', ['안내광고', '제품광고', '광고']], ['회사·기타', ['회사', '문화', '기타']]]]
+  ];
+  function indKey(s) { return String(s).toLowerCase().replace(/\(\s*[\d,]+\s*\)|[\s&\/·,.()]/g, ''); }
+  function indChip(name) {
+    var k = indKey(name);
+    for (var g = 0; g < IND.length; g++) for (var c = 0; c < IND[g][1].length; c++) if (IND[g][1][c][1].some(function (w) { return k.indexOf(w) >= 0; })) return [g, c];
+    return null;
+  }
+  function industries() {
+    var box = $('.xans-product-menupackage'); if (!box || $('.aw-ind')) return;
+    var seen = {}, items = [], parents = [];
+    $$('ul.menuCategory a, .menuCategory a', box).forEach(function (a) {
+      var t = a.textContent.replace(/\s+/g, ' ').trim(), m = /^(.*?)\s*\(\s*([\d,]+)\s*\)$/.exec(t), h = a.getAttribute('href') || '';
+      if (!m || !/cate_no=\d+/.test(h) || seen[h]) return; seen[h] = 1;
+      var it = { n: m[1].trim(), c: Number(m[2].replace(/,/g, '')), h: h };
+      (/샘플$/.test(it.n) ? parents : items).push(it);
+    });
+    // PC는 그룹 제목에 개수가 없음 → 제목 링크도 수집
+    $$('.xans-product-menucategory > strong a', box).forEach(function (a) { var h = a.getAttribute('href'); if (h && !seen[h]) { seen[h] = 1; parents.push({ n: a.textContent.trim(), c: 0, h: h }); } });
+    if (items.length < 12) return;
+    var chips = IND.map(function (g) { return g[1].map(function (c) { return { n: c[0], m: [] }; }); }), etc = [];
+    items.forEach(function (it) { var p = indChip(it.n); if (p) chips[p[0]][p[1]].m.push(it); else etc.push(it); });
+    etc.forEach(function (it) { chips[IND.length - 1].push({ n: it.n, m: [it] }); });
+    var all = [];
+    chips.forEach(function (gc) { gc.forEach(function (c) { c.m.sort(function (a, b) { return b.c - a.c; }); c.c = c.m.reduce(function (s, x) { return s + x.c; }, 0); if (c.m.length) all.push(c); }); });
+    var top = all.filter(function (c) { return !/기타/.test(c.n); }).sort(function (a, b) { return b.c - a.c; }).slice(0, 8);
+    var cur = curCate();
+    var chipHtml = function (c, nc) {
+      var on = c.m.some(function (x) { return /cate_no=(\d+)/.exec(x.h)[1] == cur; });
+      return '<a class="aw-ichip' + (on ? ' on' : '') + '" href="' + esc(c.m[0].h) + '" data-ind="' + esc(JSON.stringify({ n: c.n, m: c.m })) + '" data-k="' + esc(indKey(c.n + c.m.map(function (x) { return x.n; }).join(''))) + '" title="' + esc(c.m.map(function (x) { return x.n + ' ' + x.c; }).join(' · ')) + '">' + esc(c.n) + (nc ? '' : '<i>' + c.c + '</i>') + '</a>';
+    };
+    var el = document.createElement('div'); el.className = 'aw-ind aw-page';
+    el.innerHTML = '<div class="aw-ind-hd"><b>업종별 샘플</b><span>' + items.length + '개 업종을 ' + all.length + '개로 묶었어요</span>' +
+      '<label class="aw-ind-q"><input type="search" placeholder="업종 찾기 (예: 냉면, 네일)"></label></div>' +
+      '<div class="aw-ind-top"><em>인기</em>' + top.map(function (c) { return chipHtml(c); }).join('') + (parents.length ? '<span class="aw-ind-all">' + parents.map(function (p) { return '<a href="' + esc(p.h) + '">' + esc(p.n.replace(/샘플$/, '')) + ' 전체' + (p.c ? ' ' + p.c : '') + '</a>'; }).join('') + '</span>' : '') + '</div>' +
+      '<div class="aw-ind-tabs">' + IND.map(function (g, i) { return chips[i].some(function (c) { return c.m.length; }) ? '<button type="button" data-g="' + i + '">' + esc(g[0]) + '</button>' : ''; }).join('') + '</div>' +
+      '<div class="aw-ind-grid">' + IND.map(function (g, i) { var cs = chips[i].filter(function (c) { return c.m.length; }); return cs.length ? '<section data-g="' + i + '"><h4>' + esc(g[0]) + '</h4><div>' + cs.map(function (c) { return chipHtml(c, 1); }).join('') + '</div></section>' : ''; }).join('') + '</div>' +
+      '<p class="aw-ind-none" hidden>찾는 업종이 없어요. <a href="' + esc(L.kakao) + '" target="_blank">카톡으로 문의</a>하시면 맞춤 시안을 만들어 드려요.</p>';
+    // 업종 페이지 안: 패널은 접고, 같은 묶음 업종만 탭으로 (예: 피자 | 햄버거)
+    var act = null; all.forEach(function (c) { if (!act && c.m.some(function (x) { return /cate_no=(\d+)/.exec(x.h)[1] == cur; })) act = c; });
+    if (act) {
+      el.classList.add('collapsed');
+      var sub = document.createElement('div'); sub.className = 'aw-ind-sub';
+      sub.innerHTML = '<b>' + esc(act.n) + '</b>' + (act.m.length > 1 ? act.m.map(function (x) { var on = /cate_no=(\d+)/.exec(x.h)[1] == cur; return '<a class="aw-ichip' + (on ? ' on' : '') + '" href="' + esc(x.h) + '">' + esc(x.n.replace(/전문점$/, '')) + '<i>' + x.c + '</i></a>'; }).join('') : '') +
+        '<button type="button" class="aw-ind-more">다른 업종 보기 ▾</button>';
+      el.insertBefore(sub, el.children[1]);
+      $('.aw-ind-more', sub).onclick = function () { var c = el.classList.toggle('collapsed'); this.textContent = c ? '다른 업종 보기 ▾' : '접기 ▴'; };
+    }
+    var list = $('ul.menuCategory', box) || box.firstElementChild;
+    list.parentNode.insertBefore(el, list); $$('ul.menuCategory', box).forEach(function (u) { u.classList.add('aw-ind-old'); });
+    // 모바일: 묶음 탭 → 한 묶음씩
+    var tabs = $$('.aw-ind-tabs button', el), secs = $$('.aw-ind-grid section', el);
+    function pick(g) { tabs.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-g') == g); }); secs.forEach(function (s) { s.classList.toggle('sel', s.getAttribute('data-g') == g); }); }
+    var onSec = $('.aw-ichip.on', el); pick(onSec && onSec.closest('section') ? onSec.closest('section').getAttribute('data-g') : (tabs[0] && tabs[0].getAttribute('data-g')));
+    tabs.forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-g')); }; });
+    // 검색
+    var q = $('.aw-ind-q input', el);
+    q.oninput = function () {
+      var k = indKey(q.value), any = false; el.classList.toggle('searching', !!k); if (k) el.classList.remove('collapsed');
+      $$('.aw-ind-grid .aw-ichip', el).forEach(function (a) { var hit = !k || a.getAttribute('data-k').indexOf(k) >= 0; a.classList.toggle('hide', !hit); if (k && hit) any = true; });
+      secs.forEach(function (s) { s.classList.toggle('hide', !!k && !$('.aw-ichip:not(.hide)', s)); });
+      $('.aw-ind-none', el).hidden = !k || any;
+    };
+    el.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.aw-ichip'); if (!a) return;
+      try { var d = JSON.parse(a.getAttribute('data-ind')); d.back = location.pathname + location.search; sessionStorage.setItem('aw-ind', JSON.stringify(d)); } catch (x) { }
+    });
+  }
+  // 묶음 칩으로 들어온 업종 페이지: 같은 묶음 안의 업종을 탭으로
+  function indTabs() {
+    var d; try { d = JSON.parse(sessionStorage.getItem('aw-ind') || 'null'); } catch (x) { } if (!d || !d.m) return;
+    var cur = curCate(); if (!cur || !d.m.some(function (x) { return /cate_no=(\d+)/.exec(x.h)[1] == cur; }) || $('.aw-ind') || $('.aw-indsub')) return;
+    var host = $('.xans-product-menupackage') || $('#contents'); if (!host) return;
+    var el = document.createElement('div'); el.className = 'aw-indsub aw-page';
+    el.innerHTML = '<a class="bk" href="' + esc(d.back || 'javascript:history.back()') + '">← 업종 다시 고르기</a><b>' + esc(d.n) + '</b>' +
+      (d.m.length > 1 ? d.m.map(function (x) { var on = /cate_no=(\d+)/.exec(x.h)[1] == cur; return '<a class="aw-ichip' + (on ? ' on' : '') + '" href="' + esc(x.h) + '">' + esc(x.n.replace(/전문점$/, '')) + '<i>' + x.c + '</i></a>'; }).join('') : '');
+    host.insertBefore(el, host.firstChild);
+  }
+
   function init() {
     css();
     if (!$('.aw-root')) header();
     if (!$('.aw-quick')) quick();
     var ap = $('#adall-allproducts'); if (ap) allProducts(ap);
     var mn = $('#adall-main'); if (mn) mainSections(mn);
+    try { industries(); indTabs(); } catch (e) { if (window.console) console.warn('aw-ind', e); }
     if (!$('link[rel="icon"][href*="favicon"]')) { var ic = document.createElement('link'); ic.rel = 'icon'; ic.href = ASSET + 'img/brand/favicon.png'; document.head.appendChild(ic); }
   }
   // 디자인 보관함 미리보기(/skin-skinNN/) 중에는 내부 링크도 같은 스킨으로 이동
