@@ -72,6 +72,13 @@ const CAT_STYLE = {
   '세팅지': ['#5c940d', '세'], '봉투': ['#868e96', '봉'], '배너/현수막': ['#364fc7', '현'], '디자인 서비스': ['#ae3ec9', '디'], '서식/빌지': ['#495057', '빌']
 };
 
+// ---- 업종 사진 (AI 생성, /img/ai/i-*.jpg) ----
+const IND_PHOTO = { '치킨': 'chicken', '피자': 'pizza', '중식': 'chinese', '카페': 'cafe', '한식': 'korean', '분식': 'snack', '고기집': 'meat', '족발': 'jokbal',
+  '영어': 'english', '수학': 'math', '체육': 'taekwondo', '미술': 'art', '음악': 'piano', '청소': 'clean', '인테리어': 'interior', '부동산': 'realty',
+  '미용': 'hair', '네일': 'nail', '헬스': 'fitness', '병원': 'clinic', '이사': 'moving', '자동차': 'car', '세탁': 'laundry', '꽃집': 'flower' };
+const indPhoto = name => IND_PHOTO[name] ? `img/ai/i-${IND_PHOTO[name]}.jpg` : '';
+const productPhoto = p => p?.thumb || '';
+
 // ---- 헤더 / 푸터 ----
 async function renderChrome(active = '') {
   const site = await loadSite();
