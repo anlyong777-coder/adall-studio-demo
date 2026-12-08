@@ -54,7 +54,7 @@
       return json(page(ts, q, 24));
     }
     if ((m = /^public\/templates\/(\d+)\/thumb$/.exec(path))) return json({ skipped: true });
-    if ((m = /^public\/templates\/(\d+)$/.exec(path))) { var r = await realFetch('data/tpl/' + m[1] + '.json'); return r.ok ? json(JSON.parse((await r.text()).replace(/"src":"\/(img|files)\//g, '"src":"$1/'))) : err('템플릿 없음', 404); }
+    if ((m = /^public\/templates\/(\d+)$/.exec(path))) { var tb = await data('tpl-photo.json').catch(function () { return {}; }); if (tb[m[1]]) return json(tb[m[1]]); var r = await realFetch('data/tpl/' + m[1] + '.json'); return r.ok ? json(JSON.parse((await r.text()).replace(/"src":"\/(img|files)\//g, '"src":"$1/'))) : err('템플릿 없음', 404); }
     if (path === 'public/samples') {
       var ss = (await data('samples.json')).filter(function (x) {
         return (!q.get('product') || x.product_code === q.get('product')) && (!q.get('industry') || x.industry === q.get('industry')) && matchWords(x, q.get('q'), ['title', 'keywords', 'industry', 'product_name', 'code']);
